@@ -370,9 +370,10 @@ function learnFrames() {
   const { steps, start } = app.learn;
   let state = start;
   return learnSequence(app.learn).map(({ step, move, indexInStep }) => {
-    const sameEtape = steps.filter((s) => s.etape === step.etape);
+    const key = (s) => s.piece?.join('') ?? '';
+    const pieces = [...new Set(steps.filter((s) => s.etape === step.etape).map(key))];
     const header = stepHeader(step, faceName);
-    const piece = `${sameEtape.indexOf(step) + 1} sur ${sameEtape.length}`;
+    const piece = `${pieces.indexOf(key(step)) + 1} sur ${pieces.length}`;
     const { cas, pourquoi } = caseText(step.cas);
     const firstOfStep = indexInStep === 0;
     const casSpoken = firstOfStep ? ` Cas : ${cas} Pourquoi : ${pourquoi}` : '';
@@ -492,18 +493,20 @@ document.addEventListener('keydown', (e) => {
 
 const faceMoveCount = (moves) => moves.filter((m) => !isRotation(m)).length;
 
-function drawView(canvasId, state, size) {
-  const ctx = $(canvasId).getContext('2d');
-  ctx.clearRect(0, 0, size, size);
-  drawCube(ctx, state, VIEW_A, { colors: app.analysis.faceRgb });
+function drawViews(prefix, state) {
+  for (const [suffix, M] of [['a', VIEW_A], ['b', VIEW_B_HYPOTHESES[0].M]]) {
+    const ctx = $(`${prefix}-${suffix}`).getContext('2d');
+    ctx.clearRect(0, 0, 300, 300);
+    drawCube(ctx, state, M, { colors: app.analysis.faceRgb });
+  }
 }
 
 function openApercu() {
   const { steps, start, cornersDisplaced } = app.learn;
   const { faceName } = app.analysis;
   const total = faceMoveCount(steps.flatMap((s) => s.moves));
-  $('apercu-prise').textContent = `${holdingLearnText(faceName[start[22]])} Le cube ci-contre est montré dans cette prise.`;
-  drawView('apercu-vue', start, 200);
+  $('apercu-prise').textContent = `${holdingLearnText(faceName[start[22]])} Le cube ci-dessous est montré dans cette prise.`;
+  drawViews('apercu', start);
 
   const list = $('apercu-etapes');
   list.replaceChildren();
@@ -535,7 +538,7 @@ $('btn-apercu-commencer').addEventListener('click', () => {
 });
 
 function openFinApprendre() {
-  drawView('fin-vue', app.learn.end, 200);
+  drawViews('fin', app.learn.end);
   show('ecran-fin-apprendre');
 }
 
