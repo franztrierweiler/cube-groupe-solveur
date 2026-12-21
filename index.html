@@ -10,17 +10,34 @@
 </head>
 <body>
   <header>
-    <img src="docs/logo.svg" alt="" width="40" height="40">
-    <h1>Cube groupe solveur</h1>
-    <span class="badge">version expérimentale</span>
+    <button class="marque btn-menu" aria-label="Accueil">
+      <img src="docs/logo.svg" alt="" width="28" height="28">
+      <span>Cube groupe solveur</span>
+    </button>
+    <nav class="onglets">
+      <button id="nav-apprendre">Apprendre</button>
+      <button disabled>Résoudre <span aria-hidden="true">🎄</span></button>
+    </nav>
   </header>
 
   <main>
-    <section id="ecran-menu" class="ecran" hidden>
-      <h2>Que voulez-vous faire ?</h2>
-      <div class="menu">
-        <button id="btn-menu-resoudre" class="carre" disabled>Résoudre un cube entier<span class="bientot"><span aria-hidden="true">🎄</span> Disponible à Noël</span></button>
-        <button id="btn-menu-apprendre" class="carre">Apprendre à résoudre une face, avec couronne</button>
+    <section id="ecran-menu" class="ecran accueil" hidden>
+      <div class="accueil-texte">
+        <p class="surtitre">Cube groupe solveur · version expérimentale</p>
+        <h2 class="titre-geant">Du chaos à la couronne.</h2>
+        <p class="chapeau">Photographiez votre cube mélangé. L'application reconnaît ses couleurs, vérifie qu'il est valide, puis vous apprend, geste par geste, à faire la face blanche et sa couronne.</p>
+        <div class="menu">
+          <button id="btn-menu-apprendre" class="carre">Apprendre à résoudre une face, avec couronne<span class="chevron" aria-hidden="true">›</span></button>
+          <button id="btn-menu-resoudre" class="carre" disabled>Résoudre un cube entier<span class="bientot"><span aria-hidden="true">🎄</span> Disponible à Noël</span></button>
+        </div>
+      </div>
+      <div class="accueil-ardoise" aria-hidden="true">
+        <div class="ardoise">
+          <p class="craie">R U R′ U′</p>
+          <canvas id="sticker-cube" class="sticker sticker-cube" width="28" height="28"></canvas>
+          <canvas id="sticker-fleur" class="sticker sticker-fleur" width="11" height="11"></canvas>
+          <canvas id="sticker-ardoise" class="sticker sticker-ardoise" width="26" height="11"></canvas>
+        </div>
       </div>
     </section>
 

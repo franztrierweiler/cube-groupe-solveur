@@ -6,6 +6,7 @@ import { CORNER_FACELETS, EDGE_FACELETS } from './validate.js';
 import { analyze } from './analysis.js';
 import { phaseBoundary } from './phases.js';
 import { drawCube, drawTemplate, drawAnalysis, renderSyntheticPhoto, captureVideoFrame, sampleCanvas } from './vision.js';
+import { drawStickers } from './stickers.js';
 import { speak, stopSpeaking, speechAvailable } from './speech.js';
 import { describeMove, holdingText, mathExplanationHtml } from './explain.js';
 import { solveFirstLayer } from './first-layer.js';
@@ -562,13 +563,17 @@ $('btn-menu-resoudre').addEventListener('click', () => {
   app.mode = 'resoudre';
   openPhotoScreen(0);
 });
-$('btn-menu-apprendre').addEventListener('click', () => {
-  app.mode = 'apprendre';
-  openPhotoScreen(0);
-});
+for (const id of ['btn-menu-apprendre', 'nav-apprendre']) {
+  $(id).addEventListener('click', () => {
+    app.mode = 'apprendre';
+    openPhotoScreen(0);
+  });
+}
 document.querySelectorAll('.btn-menu').forEach((b) => b.addEventListener('click', openMenu));
 
 // ---------- Démarrage ----------
+
+drawStickers();
 // ?simulation (ou ?simulation=coin-vrille, meme-sommet, aretes-echangees) lance directement une simulation.
 // ?apprendre lance une simulation en mode apprentissage de la face blanche.
 
