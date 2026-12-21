@@ -29,6 +29,8 @@ La caméra ne s'ouvre que sur `localhost` ou en HTTPS. Un téléphone sur le ré
 
 Sans cube sous la main, le bouton « Simuler un Rubik's cube mélangé » fabrique deux photos d'un cube mélangé et déroule toute la chaîne. Le même écran simule des photos invalides : même sommet photographié deux fois, coin vrillé, deux arêtes échangées. L'adresse `http://localhost:8080/?simulation` lance directement une simulation (`?simulation=coin-vrille` pour une erreur).
 
+Le menu propose deux parcours. « Apprendre à résoudre une face, avec couronne » guide pas à pas la réalisation de la face blanche et de sa couronne à partir des deux photos : la marguerite, la croix blanche, puis les coins (`R U R' U'`), avec rotations du cube entier, explication de chaque cas et voix. L'adresse `http://localhost:8080/?apprendre` lance ce parcours sur un cube simulé. « Résoudre un cube entier » (Kociemba) est désactivé dans le menu (« Disponible à Noël ») ; `?simulation` y mène toujours.
+
 Le solveur Kociemba est [cubejs](https://github.com/ldez/cubejs) (licence MIT), copié dans `vendor/cubejs/`.
 
 Non traité dans cette version : correction de la balance des blancs, image miroir des webcams frontales, photos libres sans gabarit.

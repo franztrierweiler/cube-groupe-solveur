@@ -1,5 +1,6 @@
-// Enchaînement des écrans : menu → photos → contrôle → solution → guide vocal.
-import { SOLVED, applyMove, applyMoves, parseMove, parseMoves, randomScramble } from './cube.js';
+// Enchaînement des écrans : menu → photos → contrôle → solution → guide vocal,
+// ou, en mode « apprendre » : menu → photos → contrôle → aperçu → guide → fin.
+import { SOLVED, applyMove, applyMoves, isRotation, parseMove, parseMoves, randomScramble } from './cube.js';
 import { VIEW_A, VIEW_B_HYPOTHESES } from './geometry.js';
 import { CORNER_FACELETS, EDGE_FACELETS } from './validate.js';
 import { analyze } from './analysis.js';
@@ -7,18 +8,24 @@ import { phaseBoundary } from './phases.js';
 import { drawCube, drawTemplate, drawAnalysis, renderSyntheticPhoto, captureVideoFrame, sampleCanvas } from './vision.js';
 import { speak, stopSpeaking, speechAvailable } from './speech.js';
 import { describeMove, holdingText, mathExplanationHtml } from './explain.js';
+import { solveFirstLayer } from './first-layer.js';
+import { ETAPES, caseText, holdingLearnText, pieceName } from './first-layer-text.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['ecran-menu', 'ecran-apprendre', 'ecran-photo', 'ecran-analyse', 'ecran-solution', 'ecran-guide'];
+const SCREENS = ['ecran-menu', 'ecran-photo', 'ecran-analyse', 'ecran-solution', 'ecran-apercu', 'ecran-guide', 'ecran-fin-apprendre'];
 const AUTO_DELAY_MS = 2500;
 const SOLVE_TIMEOUT_MS = 20000;
 
 const app = {
+  mode: 'resoudre', // 'resoudre' (Kociemba) ou 'apprendre' (face blanche et couronne)
   photoIndex: 0,
   photos: [],
   simulation: null,
   analysis: null,
   solution: null,
+  learn: null,
+  guide: 'solution', // 'solution' ou 'apprendre'
+  frames: [], // écrans du guide en cours (solution ou apprentissage)
   step: 0,
   run: 0,
   speechToken: 0,
@@ -27,6 +34,7 @@ const app = {
 };
 
 function show(id) {
+  if (id !== 'ecran-guide') stopGuide();
   SCREENS.forEach((s) => ($(s).hidden = s !== id));
   window.scrollTo(0, 0);
 }
@@ -124,7 +132,7 @@ function stopCamera() {
 
 function openPhotoScreen(index, { camera = true } = {}) {
   app.run++;
-  stopSpeaking();
+  stopGuide();
   app.photoIndex = index;
   if (index === 0) {
     app.photos = [];
@@ -201,7 +209,9 @@ async function runAnalysis(photos) {
   $('analyse-erreurs').innerHTML = '';
   $('calcul-statut').textContent = '';
   $('btn-solution').hidden = true;
+  $('btn-methode').hidden = true;
   app.solution = null;
+  app.learn = null;
 
   if (app.simulation) {
     const kind = $('sel-erreur').querySelector(`option[value="${app.simulation.kind}"]`)?.textContent;
@@ -228,6 +238,17 @@ async function runAnalysis(photos) {
   if (app.simulation?.truth) {
     const same = res.state === app.simulation.truth;
     addItem('controles', same ? 'État reconstruit identique à l’état simulé' : 'État reconstruit différent de l’état simulé', same ? '' : 'ko');
+  }
+
+  if (app.mode === 'apprendre') {
+    const white = Object.keys(res.faceName).find((letter) => res.faceName[letter] === 'blanc');
+    if (!white) {
+      addItem('analyse-erreurs', 'Aucune face blanche n’a été reconnue : la méthode d’apprentissage part du blanc.');
+      return;
+    }
+    app.learn = solveFirstLayer(res.state, white);
+    $('btn-methode').hidden = false;
+    return;
   }
 
   $('calcul-statut').textContent = solver.isReady
@@ -260,6 +281,7 @@ async function runAnalysis(photos) {
 
 $('btn-reprendre').addEventListener('click', () => openPhotoScreen(0));
 $('btn-solution').addEventListener('click', openSolution);
+$('btn-methode').addEventListener('click', openApercu);
 
 // ---------- Solution ----------
 
@@ -297,69 +319,130 @@ function openSolution() {
 
 $('btn-recommencer').addEventListener('click', () => openPhotoScreen(0));
 $('btn-guide').addEventListener('click', () => {
-  app.step = 0;
-  show('ecran-guide');
-  renderStep();
+  app.frames = solutionFrames();
+  openGuide('solution');
 });
 
-// ---------- Guide vocal ----------
+// ---------- Guide (solution Kociemba ou apprentissage) ----------
 
-function renderStep() {
-  clearTimeout(app.autoTimer);
+// Un écran du guide : { big, text, spoken, progress, header, cas, shown, highlight }.
+function solutionFrames() {
   const { moves, states, boundary } = app.solution;
   const n = moves.length;
-  const s = app.step;
-  const colors = app.analysis.faceRgb;
-  let big;
-  let text;
-  let spoken;
-  let progress;
-  let shown;
-  let highlight = null;
-
-  if (s === 0) {
-    big = 'Prise en main';
-    text = holdingText(app.analysis.faceName);
-    spoken = `${text} La solution compte ${n} mouvements.`;
-    progress = 'Préparation';
-    shown = states[0];
-  } else if (s <= n) {
-    const m = moves[s - 1];
+  const frames = [];
+  const prise = holdingText(app.analysis.faceName);
+  frames.push({ big: 'Prise en main', text: prise, spoken: `${prise} La solution compte ${n} mouvements.`, progress: 'Préparation', shown: states[0] });
+  moves.forEach((m, i) => {
+    const s = i + 1;
     const d = describeMove(m);
-    const phase = s <= boundary ? 1 : 2;
-    big = m;
-    text = d.long;
-    shown = states[s - 1];
-    highlight = parseMove(m).face;
-    progress = `Mouvement ${s} sur ${n} · phase ${phase}`;
     let intro = '';
     if (s === 1 && boundary > 0) intro = 'Phase 1. ';
     if (s === boundary + 1) intro = 'Phase 2 : seulement le haut, le bas, et des demi-tours. ';
-    spoken = `${intro}Mouvement ${s}. ${d.short}.`;
-  } else {
-    big = 'Terminé';
-    text = 'Le cube est résolu.';
-    spoken = 'Bravo, le cube est résolu.';
-    progress = `${n} mouvements effectués`;
-    shown = states[n];
-  }
+    frames.push({
+      big: m,
+      text: d.long,
+      spoken: `${intro}Mouvement ${s}. ${d.short}.`,
+      progress: `Mouvement ${s} sur ${n} · phase ${s <= boundary ? 1 : 2}`,
+      shown: states[i],
+      highlight: parseMove(m).face,
+    });
+  });
+  frames.push({ big: 'Terminé', text: 'Le cube est résolu.', spoken: 'Bravo, le cube est résolu.', progress: `${n} mouvements effectués`, shown: states[n] });
+  return frames;
+}
 
-  $('guide-mouvement').textContent = big;
-  $('guide-description').textContent = text;
-  $('guide-progression').textContent = progress;
+// Liste aplatie { step, move, indexInStep } : un mouvement par élément, ou move = null pour une étape déjà en place.
+function learnSequence({ steps }) {
+  return steps.flatMap((step) =>
+    step.moves.length === 0
+      ? [{ step, move: null, indexInStep: 0 }]
+      : step.moves.map((move, indexInStep) => ({ step, move, indexInStep })),
+  );
+}
+
+function stepHeader(step, faceName) {
+  const titre = ETAPES[step.etape].titre;
+  return step.piece ? `${titre} — ${pieceName(step.piece, faceName)}` : titre;
+}
+
+function learnFrames() {
+  const { faceName } = app.analysis;
+  const { steps, start } = app.learn;
+  let state = start;
+  return learnSequence(app.learn).map(({ step, move, indexInStep }) => {
+    const sameEtape = steps.filter((s) => s.etape === step.etape);
+    const header = stepHeader(step, faceName);
+    const piece = `${sameEtape.indexOf(step) + 1} sur ${sameEtape.length}`;
+    const { cas, pourquoi } = caseText(step.cas);
+    const firstOfStep = indexInStep === 0;
+    const casSpoken = firstOfStep ? ` Cas : ${cas} Pourquoi : ${pourquoi}` : '';
+    const frame = {
+      header,
+      cas: firstOfStep ? { cas, pourquoi } : null,
+      shown: state,
+      highlight: null,
+    };
+    if (move === null) {
+      return { ...frame, big: '✓', text: 'Déjà en place : rien à faire ici.', progress: piece, spoken: `${header}. Déjà en place.${casSpoken}` };
+    }
+    const d = describeMove(move);
+    state = applyMove(state, move);
+    return {
+      ...frame,
+      big: move,
+      text: d.long,
+      progress: `${piece} · mouvement ${indexInStep + 1} sur ${step.moves.length}`,
+      spoken: `${firstOfStep ? `${header}.${casSpoken} ` : ''}${d.short}.`,
+      highlight: isRotation(move) ? null : parseMove(move).face,
+    };
+  });
+}
+
+function openGuide(kind) {
+  app.guide = kind;
+  app.step = 0;
+  $('btn-quitter-guide').textContent = $('btn-quitter-guide').dataset[kind === 'solution' ? 'retourSolution' : 'retourApercu'];
+  show('ecran-guide');
+  renderStep();
+}
+
+function renderStep() {
+  clearTimeout(app.autoTimer);
+  const f = app.frames[app.step];
+  const last = app.frames.length - 1;
+  const colors = app.analysis.faceRgb;
+
+  $('guide-etape').hidden = !f.header;
+  $('guide-etape').textContent = f.header ?? '';
+  $('guide-cas').hidden = !f.cas;
+  $('guide-cas').replaceChildren();
+  if (f.cas) {
+    for (const [label, text] of [['Cas', f.cas.cas], ['Pourquoi', f.cas.pourquoi]]) {
+      const p = document.createElement('p');
+      const b = document.createElement('strong');
+      b.textContent = `${label} : `;
+      p.append(b, text);
+      $('guide-cas').appendChild(p);
+    }
+  }
+  $('guide-mouvement').textContent = f.big;
+  $('guide-description').textContent = f.text;
+  $('guide-progression').textContent = f.progress;
   for (const [id, M] of [
     ['guide-a', VIEW_A],
     ['guide-b', VIEW_B_HYPOTHESES[0].M],
   ]) {
     const ctx = $(id).getContext('2d');
     ctx.clearRect(0, 0, 300, 300);
-    drawCube(ctx, shown, M, { colors, highlightFace: highlight });
+    drawCube(ctx, f.shown, M, { colors, highlightFace: f.highlight ?? null });
   }
-  $('btn-prec').disabled = s === 0;
-  $('btn-suiv').disabled = s > n;
+  $('btn-prec').disabled = app.step === 0;
+  // Apprentissage : le dernier écran mène à l'écran de fin ; solution : fin de liste.
+  $('btn-suiv').disabled = app.guide === 'solution' && app.step === last;
+  $('btn-suiv').textContent = app.guide === 'apprendre' && app.step === last ? 'Terminer ▶' : 'Suivant ▶';
 
   const token = ++app.speechToken;
-  speak(spoken, () => {
+  speak(f.spoken, () => {
     if (token === app.speechToken) scheduleAuto();
   });
   if (!speechAvailable) scheduleAuto();
@@ -368,27 +451,33 @@ function renderStep() {
 function scheduleAuto() {
   clearTimeout(app.autoTimer);
   if (!$('chk-auto').checked || $('ecran-guide').hidden) return;
-  if (app.step > app.solution.moves.length) return;
+  if (app.step >= app.frames.length - 1) return;
   app.autoTimer = setTimeout(() => go(1), AUTO_DELAY_MS);
 }
 
 function go(delta) {
   const next = app.step + delta;
-  if (next < 0 || next > app.solution.moves.length + 1) return;
+  if (next < 0) return;
+  if (next >= app.frames.length) {
+    if (app.guide === 'apprendre') openFinApprendre();
+    return;
+  }
   app.step = next;
   renderStep();
+}
+
+// Arrête voix et enchaînement automatique du guide.
+function stopGuide() {
+  clearTimeout(app.autoTimer);
+  app.speechToken++;
+  stopSpeaking();
 }
 
 $('btn-prec').addEventListener('click', () => go(-1));
 $('btn-suiv').addEventListener('click', () => go(1));
 $('btn-repeter').addEventListener('click', renderStep);
 $('chk-auto').addEventListener('change', scheduleAuto);
-$('btn-quitter-guide').addEventListener('click', () => {
-  clearTimeout(app.autoTimer);
-  app.speechToken++;
-  stopSpeaking();
-  show('ecran-solution');
-});
+$('btn-quitter-guide').addEventListener('click', () => show(app.guide === 'solution' ? 'ecran-solution' : 'ecran-apercu'));
 document.addEventListener('keydown', (e) => {
   if ($('ecran-guide').hidden) return;
   if (e.key === 'ArrowRight' || e.key === ' ') {
@@ -399,22 +488,85 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- Apprentissage : aperçu et fin ----------
+
+const faceMoveCount = (moves) => moves.filter((m) => !isRotation(m)).length;
+
+function drawView(canvasId, state, size) {
+  const ctx = $(canvasId).getContext('2d');
+  ctx.clearRect(0, 0, size, size);
+  drawCube(ctx, state, VIEW_A, { colors: app.analysis.faceRgb });
+}
+
+function openApercu() {
+  const { steps, start, cornersDisplaced } = app.learn;
+  const { faceName } = app.analysis;
+  const total = faceMoveCount(steps.flatMap((s) => s.moves));
+  $('apercu-prise').textContent = `${holdingLearnText(faceName[start[22]])} Le cube ci-contre est montré dans cette prise.`;
+  drawView('apercu-vue', start, 200);
+
+  const list = $('apercu-etapes');
+  list.replaceChildren();
+  $('apercu-deplaces').textContent = '';
+  if (total === 0) {
+    $('apercu-resume').textContent = 'La face blanche est déjà faite.';
+  } else {
+    $('apercu-resume').textContent = `La méthode comporte trois étapes, pour ${total} mouvements de faces au total.`;
+    for (const etape of ['marguerite', 'croix', 'coins']) {
+      const n = faceMoveCount(steps.filter((s) => s.etape === etape).flatMap((s) => s.moves));
+      const li = document.createElement('li');
+      const b = document.createElement('strong');
+      b.textContent = ETAPES[etape].titre;
+      li.append(b, ` : ${ETAPES[etape].objectif} (${n} mouvement${n > 1 ? 's' : ''} de faces)`);
+      list.appendChild(li);
+    }
+    if (cornersDisplaced > 0) {
+      $('apercu-deplaces').textContent = `${cornersDisplaced} coin${cornersDisplaced > 1 ? 's' : ''} déjà en place ser${cornersDisplaced > 1 ? 'ont' : 'a'} déplacé${cornersDisplaced > 1 ? 's' : ''} par la croix, puis remis à l'étape des coins.`;
+    }
+  }
+  $('btn-apercu-commencer').hidden = total === 0;
+  show('ecran-apercu');
+}
+
+$('btn-apercu-reprendre').addEventListener('click', () => openPhotoScreen(0));
+$('btn-apercu-commencer').addEventListener('click', () => {
+  app.frames = learnFrames();
+  openGuide('apprendre');
+});
+
+function openFinApprendre() {
+  drawView('fin-vue', app.learn.end, 200);
+  show('ecran-fin-apprendre');
+}
+
 // ---------- Menu ----------
 
 function openMenu() {
   stopCamera();
+  stopGuide();
   show('ecran-menu');
 }
 
-$('btn-menu-resoudre').addEventListener('click', () => openPhotoScreen(0));
-$('btn-menu-apprendre').addEventListener('click', () => show('ecran-apprendre'));
+$('btn-menu-resoudre').addEventListener('click', () => {
+  app.mode = 'resoudre';
+  openPhotoScreen(0);
+});
+$('btn-menu-apprendre').addEventListener('click', () => {
+  app.mode = 'apprendre';
+  openPhotoScreen(0);
+});
 document.querySelectorAll('.btn-menu').forEach((b) => b.addEventListener('click', openMenu));
 
 // ---------- Démarrage ----------
 // ?simulation (ou ?simulation=coin-vrille, meme-sommet, aretes-echangees) lance directement une simulation.
+// ?apprendre lance une simulation en mode apprentissage de la face blanche.
 
 const params = new URLSearchParams(location.search);
-if (params.has('simulation')) {
+if (params.has('apprendre')) {
+  app.mode = 'apprendre';
+  openPhotoScreen(0, { camera: false });
+  simulate();
+} else if (params.has('simulation')) {
   openPhotoScreen(0, { camera: false });
   simulate(params.get('simulation') || null);
 } else {

@@ -24,11 +24,18 @@
       </div>
     </section>
 
-    <section id="ecran-apprendre" class="ecran" hidden>
+    <section id="ecran-apercu" class="ecran" hidden>
       <h2>Apprendre à résoudre une face, avec couronne</h2>
-      <p>Ce parcours est en préparation.</p>
+      <div class="prise-en-main">
+        <canvas id="apercu-vue" width="200" height="200"></canvas>
+        <p id="apercu-prise"></p>
+      </div>
+      <p id="apercu-resume"></p>
+      <ol id="apercu-etapes" class="etapes"></ol>
+      <p id="apercu-deplaces"></p>
       <div class="actions">
-        <button class="btn-menu">Retour au menu</button>
+        <button id="btn-apercu-reprendre">Nouveau cube</button>
+        <button id="btn-apercu-commencer" class="primaire">Commencer</button>
       </div>
     </section>
 
@@ -70,6 +77,7 @@
       <div class="actions">
         <button id="btn-reprendre">Reprendre les photos</button>
         <button id="btn-solution" class="primaire" hidden>Voir la solution</button>
+        <button id="btn-methode" class="primaire" hidden>Voir la méthode</button>
       </div>
     </section>
 
@@ -93,9 +101,11 @@
     </section>
 
     <section id="ecran-guide" class="ecran" hidden>
+      <p id="guide-etape" class="guide-etape" hidden></p>
       <p id="guide-progression" class="progression"></p>
       <div id="guide-mouvement" class="guide-mouvement"></div>
       <p id="guide-description" class="guide-description"></p>
+      <div id="guide-cas" class="cas" hidden></div>
       <div class="photos">
         <figure><canvas id="guide-a" width="300" height="300"></canvas><figcaption>Haut, avant, droite</figcaption></figure>
         <figure><canvas id="guide-b" width="300" height="300"></canvas><figcaption>Cube retourné : bas, gauche, arrière</figcaption></figure>
@@ -108,7 +118,24 @@
       <label class="auto"><input type="checkbox" id="chk-auto"> Enchaîner automatiquement</label>
       <p class="aide">Clavier : espace ou → pour avancer, ← pour revenir. La face à tourner est entourée en rose.</p>
       <div class="actions">
-        <button id="btn-quitter-guide">Retour à la solution</button>
+        <button id="btn-quitter-guide" data-retour-solution="Retour à la solution" data-retour-apercu="Retour à l'aperçu">Retour à la solution</button>
+      </div>
+    </section>
+
+    <section id="ecran-fin-apprendre" class="ecran" hidden>
+      <h2>La face blanche et sa couronne sont faites</h2>
+      <div class="prise-en-main">
+        <canvas id="fin-vue" width="200" height="200"></canvas>
+        <p>Le blanc est en bas, et chaque coin et chaque arête de la couronne est contre le centre de sa couleur.</p>
+      </div>
+      <ol class="etapes">
+        <li><strong>La marguerite</strong> : les arêtes blanches autour du centre jaune.</li>
+        <li><strong>La croix blanche</strong> : chaque arête blanche sous le centre de sa couleur.</li>
+        <li><strong>Les coins blancs</strong> : chaque coin avec <code>R U R' U'</code>, répété jusqu'à ce que le blanc soit en bas.</li>
+      </ol>
+      <div class="actions">
+        <button disabled>Résoudre le reste du cube<span class="bientot"><span aria-hidden="true">🎄</span> Disponible à Noël</span></button>
+        <button class="btn-menu primaire">Retour au menu</button>
       </div>
     </section>
   </main>
