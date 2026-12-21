@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SOLVED, applyMove, applyMoves, randomScramble, isRotation } from '../src/cube.js';
+import { SOLVED, FACES, applyMove, applyMoves, randomScramble, isRotation } from '../src/cube.js';
 import { describeMove } from '../src/explain.js';
+import { orientWhiteDown, daisyDone, crossDone, whiteFaceDone } from '../src/first-layer.js';
 
 // Générateur pseudo-aléatoire reproductible.
 function rng(seed) {
@@ -31,4 +32,21 @@ test('describeMove : rotations', () => {
   assert.match(describeMove('y').short, /face droite vient devant/i);
   assert.match(describeMove("y'").short, /face gauche vient devant/i);
   assert.match(describeMove('y2').short, /face arrière vient devant/i);
+});
+
+test('orientWhiteDown : blanc en bas quelle que soit sa face de départ', () => {
+  const s = applyMoves(SOLVED, randomScramble(25, rng(21)));
+  for (const white of FACES) {
+    const o = orientWhiteDown(s, white);
+    assert.equal(o.state[31], white);
+    assert.equal(applyMoves(s, o.rotation), o.state);
+  }
+});
+test('contrôles : cube résolu, puis défait', () => {
+  const o = orientWhiteDown(SOLVED, 'U').state; // blanc = U sur la photo
+  assert.ok(crossDone(o, 'U') && whiteFaceDone(o, 'U'));
+  assert.ok(!daisyDone(o, 'U'));
+  assert.ok(!whiteFaceDone(applyMove(o, 'R'), 'U'));
+  assert.ok(crossDone(applyMove(o, 'U'), 'U')); // U ne touche pas la croix du bas
+  assert.ok(daisyDone(applyMoves(o, 'F2 R2 B2 L2'), 'U'));
 });
