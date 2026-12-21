@@ -246,7 +246,12 @@ async function runAnalysis(photos) {
       addItem('analyse-erreurs', 'Aucune face blanche n’a été reconnue : la méthode d’apprentissage part du blanc.');
       return;
     }
-    app.learn = solveFirstLayer(res.state, white);
+    try {
+      app.learn = solveFirstLayer(res.state, white);
+    } catch (err) {
+      addItem('analyse-erreurs', `Échec du calcul de la méthode : ${err.message}`);
+      return;
+    }
     $('btn-methode').hidden = false;
     return;
   }
@@ -369,7 +374,9 @@ function learnFrames() {
   const { faceName } = app.analysis;
   const { steps, start } = app.learn;
   let state = start;
-  return learnSequence(app.learn).map(({ step, move, indexInStep }) => {
+  const prise = holdingLearnText(faceName[start[22]]);
+  const priseFrame = { big: 'Prise en main', text: prise, spoken: prise, progress: 'Préparation', shown: start, highlight: null };
+  const stepFrames = learnSequence(app.learn).map(({ step, move, indexInStep }) => {
     const key = (s) => s.piece?.join('') ?? '';
     const pieces = [...new Set(steps.filter((s) => s.etape === step.etape).map(key))];
     const header = stepHeader(step, faceName);
@@ -397,6 +404,7 @@ function learnFrames() {
       highlight: isRotation(move) ? null : parseMove(move).face,
     };
   });
+  return [priseFrame, ...stepFrames];
 }
 
 function openGuide(kind) {

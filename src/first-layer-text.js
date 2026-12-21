@@ -22,31 +22,31 @@ const CASES = {
   },
   'petale-en-place': {
     cas: 'Cette arête blanche est déjà en haut, blanc vers le haut : c’est un pétale.',
-    pourquoi: 'Elle reste où elle est ; les mouvements suivants ne la feront pas redescendre.',
+    pourquoi: 'Elle reste en haut, blanc vers le haut ; les mouvements suivants ne la feront pas redescendre.',
   },
   'arete-haut-retournee': {
     cas: 'L’arête blanche est en haut devant, mais le blanc regarde vers vous au lieu du haut.',
-    pourquoi: 'F la fait passer sur la face droite ; le tour de U éloigne d’abord un pétale déjà placé, puis R la remonte blanc vers le haut sans faire tomber les autres pétales.',
+    pourquoi: 'F la met dans la couche du milieu, à droite, blanc face à vous ; si besoin, un tour de U éloigne un pétale de la place en haut à droite ; R la remonte blanc vers le haut sans faire tomber les autres pétales.',
   },
   'arete-milieu-blanc-devant': {
     cas: 'L’arête blanche est dans la couche du milieu, à droite, avec le blanc face à vous.',
-    pourquoi: 'Le tour de U libère la place en haut à droite ; R monte alors l’arête blanc vers le haut sans faire tomber les pétales déjà placés.',
+    pourquoi: 'Si besoin, un tour de U libère la place en haut à droite ; R monte alors l’arête blanc vers le haut sans faire tomber les pétales déjà placés.',
   },
   'arete-milieu-blanc-droite': {
     cas: 'L’arête blanche est dans la couche du milieu, à droite, avec le blanc sur la face droite.',
-    pourquoi: 'Le tour de U libère la place en haut devant ; F′ monte alors l’arête blanc vers le haut sans faire tomber les pétales déjà placés.',
+    pourquoi: 'Si besoin, un tour de U libère la place en haut devant ; F′ monte alors l’arête blanc vers le haut sans faire tomber les pétales déjà placés.',
   },
   'arete-bas-blanc-dessous': {
-    cas: 'L’arête blanche est en bas devant, avec le blanc vers le dessous.',
-    pourquoi: 'Le tour de U libère la place en haut devant ; F2 remonte l’arête blanc vers le haut sans faire tomber les pétales déjà placés.',
+    cas: 'L’arête blanche est en bas devant, avec le blanc vers le dessous, même si elle est déjà sous son centre : la méthode passe toujours par la marguerite.',
+    pourquoi: 'Si besoin, un tour de U libère la place en haut devant ; F2 remonte l’arête blanc vers le haut sans faire tomber les pétales déjà placés.',
   },
   'arete-bas-blanc-cote': {
     cas: 'L’arête blanche est en bas devant, avec le blanc face à vous.',
-    pourquoi: 'F′ la met dans la couche du milieu, à droite : le blanc reste face à vous ; R la remonte ensuite. Chaque tour de U libère d’abord la place visée pour ne pas faire tomber un pétale.',
+    pourquoi: 'F′ la met dans la couche du milieu, à droite : le blanc reste face à vous ; R la remonte ensuite. Si besoin, un tour de U libère d’abord la place visée pour ne pas faire tomber un pétale.',
   },
   'petale-descendre': {
     cas: 'Ce pétale doit descendre sous le centre de sa couleur.',
-    pourquoi: 'Tournez le haut jusqu’à ce que l’autre couleur du pétale touche son centre ; F2 le pose alors en bas sans toucher aux autres arêtes de la croix.',
+    pourquoi: 'Tournez le cube pour avoir le centre de sa couleur devant, puis le haut jusqu’à ce que l’autre couleur du pétale touche son centre ; F2 le pose alors en bas sans toucher aux autres arêtes de la croix.',
   },
   'coin-en-place': {
     cas: 'Ce coin blanc est déjà à sa place, blanc vers le bas, ses deux autres couleurs contre leurs centres.',
