@@ -58,6 +58,13 @@ const U_OF = { UR: 5, UF: 7 };
 
 const asMoves = (...tokens) => tokens.flat().filter(Boolean);
 
+// Premier tour de la liste qui satisfait pred ; erreur sinon.
+function findTurn(turns, pred, message) {
+  const t = turns.find(pred);
+  if (t === undefined) throw new Error(message);
+  return t;
+}
+
 // Rotation y la plus courte qui amène la pièce (blanc, autre) sur l'une des cibles [k, l] (dans un ordre quelconque).
 function bringTo(state, white, other, target) {
   for (const y of Y_TURNS) {
@@ -142,15 +149,101 @@ export function solveCross(state, white) {
   // Croix : chaque pétale descend sous le centre de sa couleur.
   const sides = FACES.filter((c) => c !== white && c !== OPPOSITE[white]);
   for (const c of sides) {
-    const y = Y_TURNS.find((t) => applyMoves(s, asMoves(t))[22] === c);
+    const y = findTurn(Y_TURNS, (t) => applyMoves(s, asMoves(t))[22] === c, `Centre ${c} introuvable.`);
     const t = applyMoves(s, asMoves(y));
-    const u = U_TURNS.find((v) => {
-      const w = applyMoves(t, asMoves(v));
-      return w[UF[0]] === white && w[UF[1]] === c;
-    });
+    const u = findTurn(
+      U_TURNS,
+      (v) => {
+        const w = applyMoves(t, asMoves(v));
+        return w[UF[0]] === white && w[UF[1]] === c;
+      },
+      `Pétale ${c} introuvable.`,
+    );
     const moves = asMoves(y, u, 'F2');
     s = applyMoves(s, moves);
     steps.push({ etape: 'croix', piece: [white, c], cas: 'petale-descendre', moves });
   }
   return { steps, state: s };
+}
+
+// --- Coins ---
+
+const SEXY = ['R', 'U', "R'", "U'"];
+const MAX_SEXY = 5;
+const DFR = 4;
+const URF = 0;
+
+const colorsAt = (state, i) => CORNER_FACELETS[i].map((k) => state[k]);
+const sameSet = (a, b) => a.length === b.length && a.every((c) => b.includes(c));
+// Couleurs des centres voisins de l'emplacement de coin i (sans la face U/D).
+const slotColors = (state, i) => CORNER_FACELETS[i].slice(1).map((k) => centreOf(state, k));
+const findCorner = (state, piece) => CORNER_FACELETS.findIndex((_, i) => sameSet(colorsAt(state, i), piece));
+const cornerKeys = (state, white) =>
+  [4, 5, 6, 7].filter((i) => cornerSolved(state, white, i)).map((i) => colorsAt(state, i).slice().sort().join(''));
+
+// Rotation y la plus courte après laquelle pred est vrai (pièce ou centres voulus en DFR).
+function yToFront(state, pred) {
+  const y = findTurn(Y_TURNS, (t) => pred(applyMoves(state, asMoves(t))), 'Coin introuvable.');
+  return { y, state: applyMoves(state, asMoves(y)) };
+}
+
+// Répète R U R' U' jusqu'à résoudre le coin DFR.
+function repeatSexy(state, white) {
+  const moves = [];
+  let s = state;
+  for (let n = 0; n < MAX_SEXY && !cornerSolved(s, white, DFR); n++) {
+    moves.push(...SEXY);
+    s = applyMoves(s, SEXY);
+  }
+  if (!cornerSolved(s, white, DFR)) throw new Error('Coin non résolu après 5 répétitions.');
+  return { moves, state: s };
+}
+
+// Étapes qui résolvent un coin blanc (couleurs piece), croix faite.
+function solveCorner(state, white, piece) {
+  const steps = [];
+  const step = (cas, moves) => steps.push({ etape: 'coins', piece, cas, moves });
+  let s = state;
+  let j = findCorner(s, piece);
+  if (j >= 4) {
+    if (cornerSolved(s, white, j)) {
+      step('coin-en-place', []);
+      return { steps, state: s };
+    }
+    const { y, state: r } = yToFront(s, (t) => sameSet(colorsAt(t, DFR), piece));
+    if (sameSet(slotColors(r, DFR), piece.slice(1))) {
+      const { moves, state: done } = repeatSexy(r, white);
+      step('coin-tourne-en-place', asMoves(y, moves));
+      return { steps, state: done };
+    }
+    step('coin-bas-mal-place', asMoves(y, SEXY));
+    s = applyMoves(r, SEXY);
+    j = findCorner(s, piece);
+  }
+  if (j < 0 || j >= 4) throw new Error('Coin introuvable en haut.');
+  const { y, state: r } = yToFront(s, (t) => sameSet(slotColors(t, DFR), piece.slice(1)));
+  const u = findTurn(U_TURNS, (v) => sameSet(colorsAt(applyMoves(r, asMoves(v)), URF), piece), 'Coin introuvable en haut.');
+  const { moves, state: done } = repeatSexy(applyMoves(r, asMoves(u)), white);
+  step('coin-haut', asMoves(y, u, moves));
+  return { steps, state: done };
+}
+
+// Face blanche complète (croix puis coins), blanc en bas.
+export function solveFirstLayer(scrambled, white) {
+  const { state: start, rotation: orientation } = orientWhiteDown(scrambled, white);
+  const cross = solveCross(start, white);
+  const before = cornerKeys(start, white);
+  const after = cornerKeys(cross.state, white);
+  const cornersDisplaced = before.filter((k) => !after.includes(k)).length;
+
+  const steps = [...cross.steps];
+  // Ordre fixe : emplacements du bas de l'état orienté (DFR, DLF, DBL, DRB).
+  const pieces = [4, 5, 6, 7].map((i) => [white, ...slotColors(start, i)]);
+  let s = cross.state;
+  for (const piece of pieces) {
+    const r = solveCorner(s, white, piece);
+    steps.push(...r.steps);
+    s = r.state;
+  }
+  return { orientation, start, steps, end: s, cornersDisplaced };
 }

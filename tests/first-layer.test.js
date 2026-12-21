@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOLVED, FACES, applyMove, applyMoves, randomScramble, isRotation } from '../src/cube.js';
 import { describeMove } from '../src/explain.js';
-import { orientWhiteDown, daisyDone, crossDone, whiteFaceDone, solveCross } from '../src/first-layer.js';
+import { orientWhiteDown, daisyDone, crossDone, cornerSolved, whiteFaceDone, solveCross, solveFirstLayer } from '../src/first-layer.js';
+import { caseText, pieceName } from '../src/first-layer-text.js';
 
 // Générateur pseudo-aléatoire reproductible.
 function rng(seed) {
@@ -77,4 +78,60 @@ test('croix déjà faite : une seule étape, aucun mouvement', () => {
   const o = applyMoves(orientWhiteDown(SOLVED, 'U').state, "R U R' U'");
   const { steps } = solveCross(o, 'U');
   assert.deepEqual(steps.map((s) => [s.cas, s.moves.length]), [['croix-faite', 0]]);
+});
+
+test('face complète : 2 000 mélanges, face blanche et couronne, longueur', () => {
+  const r = rng(41);
+  let total = 0, max = 0;
+  const seen = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const scrambled = applyMoves(SOLVED, randomScramble(25, r));
+    const white = FACES[i % 6];
+    const res = solveFirstLayer(scrambled, white);
+    let s = res.start;
+    let solvedCorners = 0;
+    for (const st of res.steps) {
+      s = applyMoves(s, st.moves);
+      seen.add(st.cas);
+      if (st.etape === 'coins') {
+        assert.ok(crossDone(s, white));
+        const now = [4, 5, 6, 7].filter((k) => cornerSolved(s, white, k)).length;
+        assert.ok(now >= solvedCorners);      // un coin inséré n'est plus défait
+        solvedCorners = now;
+      }
+    }
+    assert.equal(s, res.end);
+    assert.ok(whiteFaceDone(res.end, white));
+    const n = res.steps.flatMap((st) => st.moves).filter((m) => !isRotation(m)).length;
+    total += n; max = Math.max(max, n);
+  }
+  assert.ok(total / 2000 <= 90, `moyenne ${total / 2000}`);
+  assert.ok(max <= 150, `max ${max}`);
+  for (const c of ['coin-bas-mal-place', 'coin-haut', 'coin-tourne-en-place']) assert.ok(seen.has(c), c);
+});
+test('coin-haut : y, tours de U, puis 1 à 5 fois R U R\' U\'', () => {
+  const r = rng(41);
+  for (let i = 0; i < 2000; i++) {
+    const res = solveFirstLayer(applyMoves(SOLVED, randomScramble(25, r)), FACES[i % 6]);
+    for (const st of res.steps.filter((x) => x.cas === 'coin-haut')) {
+      const rest = [...st.moves];
+      if (rest.length && isRotation(rest[0])) rest.shift();
+      while (rest.length && /^U/.test(rest[0])) rest.shift();
+      const reps = rest.length / 4;
+      assert.ok(Number.isInteger(reps) && reps >= 1 && reps <= 5, st.moves.join(' '));
+      assert.equal(rest.join(' '), Array(reps).fill("R U R' U'").join(' '));
+    }
+  }
+});
+test('cube résolu : aucun mouvement, coins déjà en place', () => {
+  const res = solveFirstLayer(SOLVED, 'U');
+  assert.equal(res.steps.flatMap((s) => s.moves).length, 0);
+  assert.ok(res.steps.some((s) => s.cas === 'coin-en-place'));
+});
+test('chaque cas a un texte', () => {
+  for (const c of ['croix-faite', 'petale-en-place', 'arete-haut-retournee', 'arete-milieu-blanc-devant', 'arete-milieu-blanc-droite', 'arete-bas-blanc-dessous', 'arete-bas-blanc-cote', 'petale-descendre', 'coin-en-place', 'coin-bas-mal-place', 'coin-haut', 'coin-tourne-en-place']) {
+    const t = caseText(c);
+    assert.ok(t.cas.length > 10 && t.pourquoi.length > 10, c);
+  }
+  assert.equal(pieceName(['U', 'R', 'F'], { U: 'blanc', R: 'rouge', F: 'vert' }), 'coin blanc-rouge-vert');
 });
