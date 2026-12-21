@@ -42,7 +42,7 @@ const CASES = {
   },
   'arete-bas-blanc-cote': {
     cas: 'L’arête blanche est en bas devant, avec le blanc face à vous.',
-    pourquoi: 'F′ la met dans la couche du milieu, blanc sur la face droite ; R la remonte ensuite. Chaque tour de U libère d’abord la place visée pour ne pas faire tomber un pétale.',
+    pourquoi: 'F′ la met dans la couche du milieu, à droite : le blanc reste face à vous ; R la remonte ensuite. Chaque tour de U libère d’abord la place visée pour ne pas faire tomber un pétale.',
   },
   'petale-descendre': {
     cas: 'Ce pétale doit descendre sous le centre de sa couleur.',
