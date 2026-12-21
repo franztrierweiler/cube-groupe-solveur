@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOLVED, FACES, applyMove, applyMoves, randomScramble, isRotation } from '../src/cube.js';
 import { describeMove } from '../src/explain.js';
-import { orientWhiteDown, daisyDone, crossDone, whiteFaceDone } from '../src/first-layer.js';
+import { orientWhiteDown, daisyDone, crossDone, whiteFaceDone, solveCross } from '../src/first-layer.js';
 
 // Générateur pseudo-aléatoire reproductible.
 function rng(seed) {
@@ -49,4 +49,32 @@ test('contrôles : cube résolu, puis défait', () => {
   assert.ok(!whiteFaceDone(applyMove(o, 'R'), 'U'));
   assert.ok(crossDone(applyMove(o, 'U'), 'U')); // U ne touche pas la croix du bas
   assert.ok(daisyDone(applyMoves(o, 'F2 R2 B2 L2'), 'U'));
+});
+test('crossDone ne dépend pas de la rotation y', () => {
+  const o = orientWhiteDown(SOLVED, 'U').state;
+  assert.ok(crossDone(applyMove(o, 'y'), 'U'));
+  assert.ok(crossDone(applyMove(o, 'y2'), 'U'));
+});
+test('croix : 2 000 mélanges, marguerite puis croix atteintes', () => {
+  const r = rng(31);
+  const seen = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const { state } = orientWhiteDown(applyMoves(SOLVED, randomScramble(25, r)), 'U');
+    const { steps, state: end } = solveCross(state, 'U');
+    let s = state;
+    for (const st of steps) {
+      s = applyMoves(s, st.moves);
+      seen.add(st.cas);
+      if (st.etape === 'marguerite' && st === steps.filter((x) => x.etape === 'marguerite').at(-1)) assert.ok(daisyDone(s, 'U'));
+    }
+    assert.equal(s, end);
+    assert.ok(crossDone(end, 'U'));
+  }
+  for (const c of ['petale-en-place', 'arete-haut-retournee', 'arete-milieu-blanc-devant', 'arete-milieu-blanc-droite', 'arete-bas-blanc-dessous', 'arete-bas-blanc-cote', 'petale-descendre']) assert.ok(seen.has(c), c);
+});
+test('croix déjà faite : une seule étape, aucun mouvement', () => {
+  // R U R' U' appliqué blanc en bas : ne touche pas la croix.
+  const o = applyMoves(orientWhiteDown(SOLVED, 'U').state, "R U R' U'");
+  const { steps } = solveCross(o, 'U');
+  assert.deepEqual(steps.map((s) => [s.cas, s.moves.length]), [['croix-faite', 0]]);
 });
