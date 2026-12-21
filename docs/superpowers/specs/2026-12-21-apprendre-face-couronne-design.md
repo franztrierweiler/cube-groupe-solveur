@@ -53,7 +53,7 @@ Rotations du cube entier validées par l'utilisateur. Autres choix de conception
 - **Rotations du cube entier** (`y`, `y'`, `y2`) pour amener la pièce traitée devant ou devant à droite, comme dans les méthodes enseignées. Elles sont annoncées comme une étape à part (« tournez le cube entier d'un quart de tour vers la gauche, sans tourner de face ») et l'orientation affichée suit. `cube.js` apprend ces rotations.
 - **Recalage initial** : l'état photographié est réorienté par calcul (rotation du cube entier) pour que le blanc soit en bas, puis le solveur travaille dans ce repère.
 - **Vues affichées** : les deux vues du guide (sommet haut-avant-droite, sommet opposé) sont calculées dans le repère de la prise en main, et suivent les rotations. Elles ne reprennent pas l'orientation des photos.
-- **« Résoudre le reste du cube »** : l'utilisateur garde l'orientation atteinte à la fin (jaune en haut). L'écran de solution Kociemba est généralisé : son texte de prise en main et sa vue prennent l'orientation en paramètre, au lieu de supposer celle de la photo 1.
+- **« Résoudre le reste du cube »** : bouton présent mais désactivé, avec un sapin et « Disponible à Noël », comme « Résoudre un cube entier » dans le menu (demande de l'utilisateur du 2026-12-21).
 
 ## Parcours à l'écran
 
@@ -61,7 +61,7 @@ Menu → photos (écran existant) → contrôle des photos (existant, sans appel
 
 - **Aperçu** : les 3 étapes, avec pour chacune son objectif et le nombre de mouvements calculés ; le cube photographié tel qu'il faut le tenir ; bouton « Commencer ».
 - **Guide** : en tête, l'étape et la pièce traitée (« Croix blanche — arête blanc-rouge, 2 sur 4 ») ; un encadré « Cas : … / Pourquoi : … » au début de chaque pièce ; puis les mouvements un par un comme le guide actuel (notation, description, voix, face surlignée, précédent/suivant, enchaînement automatique, clavier).
-- **Fin** : le cube montré face blanche et couronne faites, rappel des 3 étapes et de la suite `R U R' U'` ; boutons « Résoudre le reste du cube » (ouvre la solution Kociemba sur l'état atteint) et « Retour au menu ».
+- **Fin** : le cube montré face blanche et couronne faites, rappel des 3 étapes et de la suite `R U R' U'` ; boutons « Résoudre le reste du cube » (désactivé, « Disponible à Noël ») et « Retour au menu ».
 
 ```
 ┌──────────────────────────────────────┐
@@ -99,9 +99,9 @@ Les textes des cas sont regroupés dans un module dédié, comme `explain.js`.
 
 - Sur au moins 2 000 mélanges reproductibles : après application de toute la solution, la face blanche est complète et la couronne correcte ; la marguerite et la croix sont atteintes à la fin de leurs étapes ; à l'étape des coins, un coin inséré n'est plus déplacé et la croix reste en place.
 - Chaque cas du solveur est atteint au moins une fois dans les tests.
-- Longueur : 30 à 70 mouvements en moyenne ; plafond testé de 120 mouvements de faces, rotations du cube entier comptées à part (choix de conception).
+- Longueur : 70 à 90 mouvements de faces en moyenne (la répétition de `R U R' U'` pèse lourd) ; plafond testé de 150, rotations du cube entier comptées à part (choix de conception).
 - Cube déjà résolu ou face déjà faite : zéro mouvement, message adapté.
-- Simulation (`?simulation`) utilisable aussi pour ce parcours.
+- Simulation : `?apprendre` ouvre ce parcours sur un cube simulé.
 
 ## Laissé au constructeur
 
