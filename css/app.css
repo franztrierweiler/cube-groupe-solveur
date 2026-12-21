@@ -147,4 +147,6 @@ summary { font-weight: 600; cursor: pointer; }
   font-weight: 600;
   line-height: 1.35;
 }
-.menu .carre:hover, .menu .carre:focus-visible { background: #efe9ff; }
+.menu .carre:not(:disabled):hover, .menu .carre:focus-visible { background: #efe9ff; }
+.menu .carre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; }
+.bientot { font-size: 0.95rem; font-weight: 500; color: var(--discret); }
