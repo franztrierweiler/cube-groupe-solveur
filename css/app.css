@@ -131,3 +131,20 @@ summary { font-weight: 600; cursor: pointer; }
 }
 .guide-description { font-size: 1.15rem; }
 .auto { display: block; margin-top: 0.5rem; }
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.menu .carre {
+  aspect-ratio: 1;
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.menu .carre:hover, .menu .carre:focus-visible { background: #efe9ff; }

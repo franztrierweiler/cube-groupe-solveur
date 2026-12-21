@@ -16,6 +16,22 @@
   </header>
 
   <main>
+    <section id="ecran-menu" class="ecran" hidden>
+      <h2>Que voulez-vous faire ?</h2>
+      <div class="menu">
+        <button id="btn-menu-resoudre" class="carre">Résoudre un cube entier</button>
+        <button id="btn-menu-apprendre" class="carre">Apprendre à résoudre une face, avec couronne</button>
+      </div>
+    </section>
+
+    <section id="ecran-apprendre" class="ecran" hidden>
+      <h2>Apprendre à résoudre une face, avec couronne</h2>
+      <p>Ce parcours est en préparation.</p>
+      <div class="actions">
+        <button class="btn-menu">Retour au menu</button>
+      </div>
+    </section>
+
     <section id="ecran-photo" class="ecran" hidden>
       <h2 id="photo-titre">Photo 1 sur 2</h2>
       <p id="photo-consigne"></p>
@@ -25,6 +41,7 @@
         <p id="camera-statut" class="camera-statut"></p>
       </div>
       <div class="actions">
+        <button class="btn-menu">Retour au menu</button>
         <button id="btn-photo" class="primaire" disabled>Prendre la photo</button>
       </div>
       <div id="simulation" class="simulation">

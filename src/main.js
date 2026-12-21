@@ -1,4 +1,4 @@
-// Enchaînement des écrans : photos → contrôle → solution → guide vocal.
+// Enchaînement des écrans : menu → photos → contrôle → solution → guide vocal.
 import { SOLVED, applyMove, applyMoves, parseMove, parseMoves, randomScramble } from './cube.js';
 import { VIEW_A, VIEW_B_HYPOTHESES } from './geometry.js';
 import { CORNER_FACELETS, EDGE_FACELETS } from './validate.js';
@@ -9,7 +9,7 @@ import { speak, stopSpeaking, speechAvailable } from './speech.js';
 import { describeMove, holdingText, mathExplanationHtml } from './explain.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['ecran-photo', 'ecran-analyse', 'ecran-solution', 'ecran-guide'];
+const SCREENS = ['ecran-menu', 'ecran-apprendre', 'ecran-photo', 'ecran-analyse', 'ecran-solution', 'ecran-guide'];
 const AUTO_DELAY_MS = 2500;
 const SOLVE_TIMEOUT_MS = 20000;
 
@@ -101,6 +101,10 @@ async function startCamera() {
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } },
       audio: false,
     });
+    if ($('ecran-photo').hidden) {
+      stopCamera(); // l'utilisateur a quitté l'écran pendant l'ouverture
+      return;
+    }
     const video = $('video');
     video.srcObject = app.stream;
     await video.play();
@@ -395,6 +399,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- Menu ----------
+
+function openMenu() {
+  stopCamera();
+  show('ecran-menu');
+}
+
+$('btn-menu-resoudre').addEventListener('click', () => openPhotoScreen(0));
+$('btn-menu-apprendre').addEventListener('click', () => show('ecran-apprendre'));
+document.querySelectorAll('.btn-menu').forEach((b) => b.addEventListener('click', openMenu));
+
 // ---------- Démarrage ----------
 // ?simulation (ou ?simulation=coin-vrille, meme-sommet, aretes-echangees) lance directement une simulation.
 
@@ -403,5 +418,5 @@ if (params.has('simulation')) {
   openPhotoScreen(0, { camera: false });
   simulate(params.get('simulation') || null);
 } else {
-  openPhotoScreen(0);
+  openMenu();
 }
