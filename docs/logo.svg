@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="160" height="160">
+  <title>Cube mélangé vu depuis un sommet</title>
+  <defs>
+    <style>
+      .w { fill: #ffffff; } .y { fill: #ffd500; } .r { fill: #c41e3a; }
+      .o { fill: #ff5800; } .b { fill: #0051ba; } .g { fill: #009e60; }
+      .bg { fill: #1a1a1a; }
+    </style>
+  </defs>
+  <!-- Face du haut -->
+  <g transform="matrix(0.8667 0.5 -0.8667 0.5 100 10)">
+    <rect class="bg" width="90" height="90" rx="4"/>
+    <rect class="r" x="1" y="1" width="28" height="28" rx="3"/>
+    <rect class="w" x="31" y="1" width="28" height="28" rx="3"/>
+    <rect class="b" x="61" y="1" width="28" height="28" rx="3"/>
+    <rect class="y" x="1" y="31" width="28" height="28" rx="3"/>
+    <rect class="w" x="31" y="31" width="28" height="28" rx="3"/>
+    <rect class="o" x="61" y="31" width="28" height="28" rx="3"/>
+    <rect class="w" x="1" y="61" width="28" height="28" rx="3"/>
+    <rect class="g" x="31" y="61" width="28" height="28" rx="3"/>
+    <rect class="w" x="61" y="61" width="28" height="28" rx="3"/>
+  </g>
+  <!-- Face gauche -->
+  <g transform="matrix(0.8667 0.5 0 1 22 55)">
+    <rect class="bg" width="90" height="90" rx="4"/>
+    <rect class="g" x="1" y="1" width="28" height="28" rx="3"/>
+    <rect class="o" x="31" y="1" width="28" height="28" rx="3"/>
+    <rect class="y" x="61" y="1" width="28" height="28" rx="3"/>
+    <rect class="b" x="1" y="31" width="28" height="28" rx="3"/>
+    <rect class="g" x="31" y="31" width="28" height="28" rx="3"/>
+    <rect class="r" x="61" y="31" width="28" height="28" rx="3"/>
+    <rect class="g" x="1" y="61" width="28" height="28" rx="3"/>
+    <rect class="w" x="31" y="61" width="28" height="28" rx="3"/>
+    <rect class="o" x="61" y="61" width="28" height="28" rx="3"/>
+  </g>
+  <!-- Face droite -->
+  <g transform="matrix(0.8667 -0.5 0 1 100 100)">
+    <rect class="bg" width="90" height="90" rx="4"/>
+    <rect class="y" x="1" y="1" width="28" height="28" rx="3"/>
+    <rect class="r" x="31" y="1" width="28" height="28" rx="3"/>
+    <rect class="r" x="61" y="1" width="28" height="28" rx="3"/>
+    <rect class="b" x="1" y="31" width="28" height="28" rx="3"/>
+    <rect class="r" x="31" y="31" width="28" height="28" rx="3"/>
+    <rect class="g" x="61" y="31" width="28" height="28" rx="3"/>
+    <rect class="o" x="1" y="61" width="28" height="28" rx="3"/>
+    <rect class="y" x="31" y="61" width="28" height="28" rx="3"/>
+    <rect class="b" x="61" y="61" width="28" height="28" rx="3"/>
+  </g>
+</svg>
