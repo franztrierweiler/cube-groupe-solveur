@@ -12,8 +12,22 @@ export const FACE_LABEL = {
 
 const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
 
+// Rotations du cube entier : la face qui vient devant (x, y), ou qui monte en haut (z).
+const ROTATION_EFFECT = {
+  y: { 1: 'la face droite vient devant', 3: 'la face gauche vient devant', 2: 'la face arrière vient devant' },
+  x: { 1: 'la face du bas vient devant', 3: 'la face du haut vient devant', 2: 'la face arrière vient devant' },
+  z: { 1: 'la face gauche monte en haut', 3: 'la face droite monte en haut', 2: 'la face du bas monte en haut' },
+};
+
 export function describeMove(token) {
   const { face, turns } = parseMove(token);
+  if (ROTATION_EFFECT[face]) {
+    const effet = ROTATION_EFFECT[face][turns];
+    return {
+      short: `Rotation du cube entier : ${effet}`,
+      long: `Tournez le cube entier, sans changer sa disposition : ${effet}.`,
+    };
+  }
   const label = FACE_LABEL[face];
   if (turns === 2) {
     return { short: `${capitalize(label)}, demi-tour`, long: `Tournez la ${label} d'un demi-tour (le sens n'a pas d'importance).` };

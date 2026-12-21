@@ -64,10 +64,22 @@ const SOURCE = Object.fromEntries(
   }),
 );
 
+// Rotations du cube entier : x comme R, y comme U, z comme F, sur toutes les facettes.
+const ROTATION_AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+for (const [name, axis] of Object.entries(ROTATION_AXES)) {
+  const src = STICKERS.map((s) => s.index);
+  for (const s of STICKERS) {
+    src[stickerAt(rotateClockwise(axis, s.pos), rotateClockwise(axis, s.n))] = s.index;
+  }
+  SOURCE[name] = src;
+}
+
+export const isRotation = (token) => /^[xyz](2|'|)$/.test(token);
+
 export const SOLVED = FACES.map((f) => f.repeat(9)).join('');
 
 export function parseMove(token) {
-  const m = /^([URFDLB])(2|'|)$/.exec(token);
+  const m = /^([URFDLBxyz])(2|'|)$/.exec(token);
   if (!m) throw new Error(`Mouvement inconnu : ${token}`);
   return { face: m[1], turns: m[2] === '2' ? 2 : m[2] === "'" ? 3 : 1 };
 }
