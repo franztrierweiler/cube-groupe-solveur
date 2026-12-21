@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cube groupe solveur</title>
+  <link rel="icon" href="docs/logo.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header>
+    <img src="docs/logo.svg" alt="" width="40" height="40">
+    <h1>Cube groupe solveur</h1>
+    <span class="badge">version expérimentale</span>
+  </header>
+
+  <main>
+    <section id="ecran-photo" class="ecran" hidden>
+      <h2 id="photo-titre">Photo 1 sur 2</h2>
+      <p id="photo-consigne"></p>
+      <div class="viseur">
+        <video id="video" playsinline muted></video>
+        <canvas id="gabarit" width="600" height="600"></canvas>
+        <p id="camera-statut" class="camera-statut"></p>
+      </div>
+      <div class="actions">
+        <button id="btn-photo" class="primaire" disabled>Prendre la photo</button>
+      </div>
+      <div id="simulation" class="simulation">
+        <p class="aide">Pas de cube sous la main ? L'application peut fabriquer deux photos d'un cube mélangé.</p>
+        <button id="btn-simuler">Simuler un Rubik's cube mélangé</button>
+        <div class="ligne">
+          <select id="sel-erreur" aria-label="Type d'erreur à simuler">
+            <option value="meme-sommet">Même sommet photographié deux fois</option>
+            <option value="coin-vrille">Coin vrillé (cube mal remonté)</option>
+            <option value="aretes-echangees">Deux arêtes échangées (parité)</option>
+          </select>
+          <button id="btn-simuler-erreur">Simuler des photos invalides</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecran-analyse" class="ecran" hidden>
+      <h2>Contrôle des photos</h2>
+      <div class="photos">
+        <figure><canvas id="analyse-a" width="300" height="300"></canvas><figcaption>Photo 1</figcaption></figure>
+        <figure><canvas id="analyse-b" width="300" height="300"></canvas><figcaption>Photo 2</figcaption></figure>
+      </div>
+      <ul id="controles" class="controles"></ul>
+      <ul id="analyse-erreurs" class="erreurs"></ul>
+      <p id="calcul-statut" class="statut"></p>
+      <div class="actions">
+        <button id="btn-reprendre">Reprendre les photos</button>
+        <button id="btn-solution" class="primaire" hidden>Voir la solution</button>
+      </div>
+    </section>
+
+    <section id="ecran-solution" class="ecran" hidden>
+      <h2>Solution</h2>
+      <p id="solution-resume"></p>
+      <div class="prise-en-main">
+        <canvas id="solution-vue" width="200" height="200"></canvas>
+        <p id="prise-en-main"></p>
+      </div>
+      <ol id="liste-mouvements" class="mouvements"></ol>
+      <p class="legende"><span class="puce phase1"></span> phase 1 <span class="puce phase2"></span> phase 2</p>
+      <details open>
+        <summary>Explication mathématique</summary>
+        <div id="explication" class="explication"></div>
+      </details>
+      <div class="actions">
+        <button id="btn-recommencer">Nouveau cube</button>
+        <button id="btn-guide" class="primaire">Démarrer le guide vocal</button>
+      </div>
+    </section>
+
+    <section id="ecran-guide" class="ecran" hidden>
+      <p id="guide-progression" class="progression"></p>
+      <div id="guide-mouvement" class="guide-mouvement"></div>
+      <p id="guide-description" class="guide-description"></p>
+      <div class="photos">
+        <figure><canvas id="guide-a" width="300" height="300"></canvas><figcaption>Haut, avant, droite</figcaption></figure>
+        <figure><canvas id="guide-b" width="300" height="300"></canvas><figcaption>Cube retourné : bas, gauche, arrière</figcaption></figure>
+      </div>
+      <div class="actions">
+        <button id="btn-prec">◀ Précédent</button>
+        <button id="btn-repeter">Répéter</button>
+        <button id="btn-suiv" class="primaire">Suivant ▶</button>
+      </div>
+      <label class="auto"><input type="checkbox" id="chk-auto"> Enchaîner automatiquement</label>
+      <p class="aide">Clavier : espace ou → pour avancer, ← pour revenir. La face à tourner est entourée en rose.</p>
+      <div class="actions">
+        <button id="btn-quitter-guide">Retour à la solution</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

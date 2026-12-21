@@ -11,6 +11,24 @@ Chaque photographie est prise face à un sommet du cube et montre trois faces. L
 - Application JavaScript pour téléphone et PC, utilisant la caméra de l'appareil (webcam sur PC).
 - Reconnaissance des couleurs en espace Lab, par assignation sous contrainte (9 facettes par couleur).
 - Validation de l'état par les invariants du groupe du cube.
-- Résolution par l'algorithme de Kociemba (deux phases), initialisé dans un Web Worker.
+- V1 : résolution par l'algorithme de Kociemba (deux phases), initialisé dans un Web Worker.
+- V2 : méthode par couches, expliquée étape par étape.
 
 Cadrage détaillé et questions ouvertes : [docs/besoin.md](docs/besoin.md).
+
+## Version expérimentale
+
+Application web statique, sans étape de build ni dépendance à installer. Node.js est requis pour le serveur local et les tests.
+
+```sh
+npm start        # sert l'application sur http://localhost:8080/
+npm test         # tests du modèle, de la validation, de l'analyse et du solveur
+```
+
+La caméra ne s'ouvre que sur `localhost` ou en HTTPS. Un téléphone sur le réseau local demande donc un accès HTTPS.
+
+Sans cube sous la main, le bouton « Simuler un Rubik's cube mélangé » fabrique deux photos d'un cube mélangé et déroule toute la chaîne. Le même écran simule des photos invalides : même sommet photographié deux fois, coin vrillé, deux arêtes échangées. L'adresse `http://localhost:8080/?simulation` lance directement une simulation (`?simulation=coin-vrille` pour une erreur).
+
+Le solveur Kociemba est [cubejs](https://github.com/ldez/cubejs) (licence MIT), copié dans `vendor/cubejs/`.
+
+Non traité dans cette version : correction de la balance des blancs, image miroir des webcams frontales, photos libres sans gabarit.

@@ -62,6 +62,38 @@ Bibliothèques JavaScript candidates :
 | cubejs | 4 à 5 s sur ordinateur | 0,01 à 0,4 s, rarement 2 s ; ≤ 22 mouvements |
 | cube-solver (torjusti) | ≈ 2 s | ≈ 100 ms en moyenne |
 
+## Restitution de la solution
+
+L'écran explique en détail ce que l'utilisateur doit faire :
+
+- avant le premier mouvement, l'écran indique comment tenir le cube, repéré par ses centres (par exemple « centre blanc en haut, centre vert devant »). Les mouvements sont relatifs à cette orientation, qui doit rester fixe pendant toute la résolution ;
+- les mouvements sont présentés un par un, dans l'ordre, chacun avec sa notation (R, U', F2…) et une description de la face à tourner et du sens ;
+- l'utilisateur sait à tout moment où il en est dans la séquence (mouvement courant, nombre restant) ;
+- une voix de synthèse annonce chaque étape à réaliser (prise en main du cube, puis chaque mouvement, par exemple « face droite, demi-tour »). Technique pressentie : API Web Speech (`speechSynthesis`), disponible dans les navigateurs sans dépendance.
+
+L'écran fournit aussi une explication mathématique simple de la méthode :
+
+- accessible sans connaissances préalables en théorie des groupes ;
+- liée à la solution affichée : par exemple, avec Kociemba, indiquer où se termine la phase 1 (le cube entre dans le sous-groupe H) et ce que range la phase 2.
+
+Une solution Kociemba est courte mais n'a pas de structure intuitive pour un humain, contrairement à une méthode par couches. L'explication porte donc sur le principe des deux phases, pas sur le rôle de chaque mouvement.
+
+## Versions
+
+### V1 : solution Kociemba
+
+- Résolution par Kociemba (deux phases), environ 20 mouvements.
+- Mouvements présentés un par un, comme décrit ci-dessus.
+- Explication mathématique simple du principe des deux phases, avec la frontière entre phase 1 et phase 2 repérée dans la séquence.
+
+### V2 : solution didactique
+
+- Ajout d'une méthode par couches (méthode débutant) : croix, coins de la 1ʳᵉ couche, 2ᵉ couche, puis dernière couche en 4 sous-étapes. Solution de 100 à 150 mouvements.
+- Chaque étape a un objectif visible sur le cube et est expliquée : ce qu'elle range et pourquoi l'algorithme utilisé ne défait pas ce qui est déjà en place (commutateurs et conjugués).
+- Kociemba reste disponible comme mode rapide.
+
+Piste au-delà de la V2 : CFOP, méthode utilisée par la plupart des champions, comme niveau intermédiaire.
+
 ## Performance
 
 Objectif : solution affichée en moins d'une demi-seconde après la seconde photo, dans le cas courant.
@@ -88,7 +120,10 @@ OpenCV.js est écarté tant que la prise de vue est guidée : plusieurs Mo de WA
 
 - Mode de capture : guidée en direct avec gabarit, ou photos libres. Ce choix conditionne la difficulté de l'étape 2.
 - Orientation de la seconde vue : geste imposé ou test des 3 hypothèses.
-- Choix du solveur : min2phase, cubejs ou cube-solver.
+- Choix du solveur : min2phase, cubejs ou cube-solver. Le solveur retenu doit indiquer la frontière entre les deux phases.
+- Forme de la présentation des mouvements : schéma fixe, animation 3D du cube, ou les deux.
+- V2 : solveur par couches existant ou développé dans le projet.
+- Passage à l'étape suivante : appui sur un bouton, commande vocale, rythme automatique, ou détection du mouvement par la caméra. Les mains de l'utilisateur tiennent le cube, ce qui gêne l'appui sur un bouton.
 
 ## Rappels mathématiques
 
