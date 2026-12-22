@@ -58,6 +58,14 @@ const U_OF = { UR: 5, UF: 7 };
 
 const asMoves = (...tokens) => tokens.flat().filter(Boolean);
 
+// Mouvements annotés : tag(role, ...tokens) donne des paires [mouvement, rôle] (jetons vides écartés) ;
+// sequence() sépare les paires en deux listes de même longueur, pour que moves et roles ne divergent pas.
+const tag = (role, ...tokens) => asMoves(...tokens).map((m) => [m, role]);
+const sequence = (...parts) => {
+  const pairs = parts.flat();
+  return { moves: pairs.map(([m]) => m), roles: pairs.map(([, r]) => r) };
+};
+
 // Premier tour de la liste qui satisfait pred ; erreur sinon.
 function findTurn(turns, pred, message) {
   const t = turns.find(pred);
@@ -95,25 +103,26 @@ function daisyMoves(s, white, cas) {
     case 'arete-haut-retournee': {
       const f = applyMoves(s, ['F']);
       const { u, state: t } = free(f, white, 'UR');
-      return { moves: asMoves('F', asMoves(u), 'R'), state: applyMoves(t, ['R']) };
+      return { tagged: [...tag('basculer', 'F'), ...tag('liberer', u), ...tag('monter', 'R')], state: applyMoves(t, ['R']) };
     }
     case 'arete-milieu-blanc-devant': {
       const { u, state: t } = free(s, white, 'UR');
-      return { moves: asMoves(asMoves(u), 'R'), state: applyMoves(t, ['R']) };
+      return { tagged: [...tag('liberer', u), ...tag('monter', 'R')], state: applyMoves(t, ['R']) };
     }
     case 'arete-milieu-blanc-droite': {
       const { u, state: t } = free(s, white, 'UF');
-      return { moves: asMoves(asMoves(u), "F'"), state: applyMoves(t, ["F'"]) };
+      return { tagged: [...tag('liberer', u), ...tag('monter', "F'")], state: applyMoves(t, ["F'"]) };
     }
     case 'arete-bas-blanc-dessous': {
       const { u, state: t } = free(s, white, 'UF');
-      return { moves: asMoves(asMoves(u), 'F2'), state: applyMoves(t, ['F2']) };
+      return { tagged: [...tag('liberer', u), ...tag('monter', 'F2')], state: applyMoves(t, ['F2']) };
     }
     case 'arete-bas-blanc-cote': {
       const { u: u1, state: t1 } = free(s, white, 'UF');
       const t2 = applyMoves(t1, ["F'"]);
       const { u: u2, state: t3 } = free(t2, white, 'UR');
-      return { moves: asMoves(asMoves(u1), "F'", asMoves(u2), 'R'), state: applyMoves(t3, ['R']) };
+      const tagged = [...tag('liberer', u1), ...tag('basculer', "F'"), ...tag('liberer', u2), ...tag('monter', 'R')];
+      return { tagged, state: applyMoves(t3, ['R']) };
     }
   }
   throw new Error(`Cas inconnu : ${cas}.`);
@@ -122,14 +131,14 @@ function daisyMoves(s, white, cas) {
 // Marguerite (arêtes blanches autour du centre du haut, blanc vers le haut), puis croix blanche en bas.
 export function solveCross(state, white) {
   if (crossDone(state, white)) {
-    return { steps: [{ etape: 'croix', piece: null, cas: 'croix-faite', moves: [] }], state };
+    return { steps: [{ etape: 'croix', piece: null, cas: 'croix-faite', moves: [], roles: [] }], state };
   }
   const steps = [];
   let s = state;
 
   // Marguerite.
   EDGE_FACELETS.slice(0, 4).forEach(([up, side]) => {
-    if (s[up] === white) steps.push({ etape: 'marguerite', piece: [white, s[side]], cas: 'petale-en-place', moves: [] });
+    if (s[up] === white) steps.push({ etape: 'marguerite', piece: [white, s[side]], cas: 'petale-en-place', moves: [], roles: [] });
   });
   while (!daisyDone(s, white)) {
     const i = nextEdge(s, white);
@@ -141,8 +150,8 @@ export function solveCross(state, white) {
     if (i < 4) cas = 'arete-haut-retournee';
     else if (i < 8) cas = r[DF[0]] === white ? 'arete-bas-blanc-dessous' : 'arete-bas-blanc-cote';
     else cas = r[FR[0]] === white ? 'arete-milieu-blanc-devant' : 'arete-milieu-blanc-droite';
-    const { moves, state: next } = daisyMoves(r, white, cas);
-    steps.push({ etape: 'marguerite', piece: [white, other], cas, moves: asMoves(y, moves) });
+    const { tagged, state: next } = daisyMoves(r, white, cas);
+    steps.push({ etape: 'marguerite', piece: [white, other], cas, ...sequence(tag('amener', y), tagged) });
     s = next;
   }
 
@@ -159,9 +168,9 @@ export function solveCross(state, white) {
       },
       `Pétale ${c} introuvable.`,
     );
-    const moves = asMoves(y, u, 'F2');
-    s = applyMoves(s, moves);
-    steps.push({ etape: 'croix', piece: [white, c], cas: 'petale-descendre', moves });
+    const seq = sequence(tag('amener', y), tag('aligner', u), tag('poser', 'F2'));
+    s = applyMoves(s, seq.moves);
+    steps.push({ etape: 'croix', piece: [white, c], cas: 'petale-descendre', ...seq });
   }
   return { steps, state: s };
 }
@@ -188,7 +197,7 @@ function yToFront(state, pred) {
 }
 
 // Répète R U R' U' jusqu'à résoudre le coin DFR.
-function repeatSexy(state, white) {
+function repeatSexy(state, white, role) {
   const moves = [];
   let s = state;
   for (let n = 0; n < MAX_SEXY && !cornerSolved(s, white, DFR); n++) {
@@ -196,35 +205,35 @@ function repeatSexy(state, white) {
     s = applyMoves(s, SEXY);
   }
   if (!cornerSolved(s, white, DFR)) throw new Error('Coin non résolu après 5 répétitions.');
-  return { moves, state: s };
+  return { tagged: tag(role, moves), state: s };
 }
 
 // Étapes qui résolvent un coin blanc (couleurs piece), croix faite.
 function solveCorner(state, white, piece) {
   const steps = [];
-  const step = (cas, moves) => steps.push({ etape: 'coins', piece, cas, moves });
+  const step = (cas, ...parts) => steps.push({ etape: 'coins', piece, cas, ...sequence(...parts) });
   let s = state;
   let j = findCorner(s, piece);
   if (j >= 4) {
     if (cornerSolved(s, white, j)) {
-      step('coin-en-place', []);
+      step('coin-en-place');
       return { steps, state: s };
     }
     const { y, state: r } = yToFront(s, (t) => sameSet(colorsAt(t, DFR), piece));
     if (sameSet(slotColors(r, DFR), piece.slice(1))) {
-      const { moves, state: done } = repeatSexy(r, white);
-      step('coin-tourne-en-place', asMoves(y, moves));
+      const { tagged, state: done } = repeatSexy(r, white, 'inserer');
+      step('coin-tourne-en-place', tag('amener', y), tagged);
       return { steps, state: done };
     }
-    step('coin-bas-mal-place', asMoves(y, SEXY));
+    step('coin-bas-mal-place', tag('amener', y), tag('sortir', SEXY));
     s = applyMoves(r, SEXY);
     j = findCorner(s, piece);
   }
   if (j < 0 || j >= 4) throw new Error('Coin introuvable en haut.');
   const { y, state: r } = yToFront(s, (t) => sameSet(slotColors(t, DFR), piece.slice(1)));
   const u = findTurn(U_TURNS, (v) => sameSet(colorsAt(applyMoves(r, asMoves(v)), URF), piece), 'Coin introuvable en haut.');
-  const { moves, state: done } = repeatSexy(applyMoves(r, asMoves(u)), white);
-  step('coin-haut', asMoves(y, u, moves));
+  const { tagged, state: done } = repeatSexy(applyMoves(r, asMoves(u)), white, 'inserer');
+  step('coin-haut', tag('amener', y), tag('placer', u), tagged);
   return { steps, state: done };
 }
 

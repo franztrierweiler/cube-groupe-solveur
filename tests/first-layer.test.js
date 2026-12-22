@@ -93,6 +93,15 @@ test('face complète : 2 000 mélanges, face blanche et couronne, longueur', () 
     for (const st of res.steps) {
       s = applyMoves(s, st.moves);
       seen.add(st.cas);
+      assert.equal(st.roles.length, st.moves.length, st.cas);
+      const cycle = [];
+      st.moves.forEach((m, k) => {
+        const role = st.roles[k];
+        assert.equal(role === 'amener', isRotation(m), `${st.cas} ${m} ${role}`);
+        if (role === 'poser') assert.equal(m, 'F2');
+        if (role === 'inserer' || role === 'sortir') cycle.push(m);
+      });
+      cycle.forEach((m, k) => assert.equal(m, ["R", "U", "R'", "U'"][k % 4], st.cas));
       if (st.etape === 'coins') {
         assert.ok(crossDone(s, white));
         const now = [4, 5, 6, 7].filter((k) => cornerSolved(s, white, k)).length;
