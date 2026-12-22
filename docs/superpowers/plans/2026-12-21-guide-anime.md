@@ -136,7 +136,7 @@ Exemples de ton (à adapter) :
 - [ ] **Step 1 : tests**
 
 ```js
-const NOTATION = /(^|[\s(«])[URFDLBxyz](2|'|′)?(?=[\s.,;:)»]|$)/;
+const NOTATION = /(^|[\s(«])[URFDLB](2|'|′)?(?=[\s.,;:)»]|$)/;
 test('phrases des rôles : présentes, sans notation', () => {
   const ctx = { etape: 'coins', pieceName: 'le coin blanc-rouge-vert', colorName: 'rouge', indexInFormula: 0, repetition: 1 };
   for (const role of ['amener', 'liberer', 'basculer', 'monter', 'aligner', 'poser', 'placer', 'sortir', 'inserer']) {
