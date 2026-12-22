@@ -47,10 +47,10 @@ const CASES = {
   },
   'petale-descendre': {
     cas: 'Le centre de la couleur de ce pétale est maintenant devant vous. Le pétale doit descendre sous ce centre.',
-    pourquoi: 'Vous tournez le haut pour mettre le pétale au-dessus du centre de sa couleur, puis un demi-tour de la face avant le descend, blanc en bas. Les bras de la croix déjà faits ne bougent pas.',
+    pourquoi: 'TOP_PETALE un demi-tour de la face avant le descend, blanc en bas. Les bras de la croix déjà faits ne bougent pas.',
   },
   'coin-en-place': {
-    cas: 'Ce coin blanc est déjà dans sa case, blanc en bas, ses deux autres couleurs à côté des centres de mêmes couleurs.',
+    cas: 'Ce coin blanc est déjà dans sa case, blanc en bas, ses deux autres couleurs chacune à côté du centre de sa couleur.',
     pourquoi: 'Il n’y a rien à faire. La formule des coins, utilisée pour les coins suivants, ne le déplace pas.',
   },
   'coin-bas-mal-place': {
@@ -59,7 +59,7 @@ const CASES = {
   },
   'coin-haut': {
     cas: 'Le coin est en haut. Sa case, en bas, est maintenant devant vous à droite.',
-    pourquoi: 'Vous tournez le haut pour mettre le coin juste au-dessus de sa case, puis vous répétez la formule des coins jusqu’à ce qu’il soit dans sa case, blanc en bas. En bas, la formule ne change que cette case : la croix et les autres coins restent en place.',
+    pourquoi: 'TOP_COIN vous répétez la formule des coins jusqu’à ce qu’il soit dans sa case, blanc en bas. En bas, la formule ne change que cette case : la croix et les autres coins restent en place.',
   },
   'coin-tourne-en-place': {
     cas: 'Le coin est dans sa case, devant vous à droite, mais tourné : son blanc n’est pas en bas.',
@@ -67,10 +67,28 @@ const CASES = {
   },
 };
 
-export function caseText(cas) {
+// Début du « pourquoi » des cas où le haut peut tourner : turnTop dit si le solveur l'émet vraiment
+// (indéfini : formulation prudente).
+const TOP = {
+  'petale-descendre': [
+    'Vous tournez le haut pour mettre le pétale au-dessus du centre de sa couleur, puis',
+    'Le pétale est déjà au-dessus du centre de sa couleur :',
+    'Si besoin, vous tournez le haut pour mettre le pétale au-dessus du centre de sa couleur, puis',
+  ],
+  'coin-haut': [
+    'Vous tournez le haut pour mettre le coin juste au-dessus de sa case, puis',
+    'Le coin est déjà juste au-dessus de sa case :',
+    'Si besoin, vous tournez le haut pour mettre le coin juste au-dessus de sa case, puis',
+  ],
+};
+
+export function caseText(cas, { turnTop } = {}) {
   const t = CASES[cas];
   if (!t) throw new Error(`Cas inconnu : ${cas}.`);
-  return t;
+  const top = TOP[cas];
+  if (!top) return t;
+  const debut = top[turnTop === true ? 0 : turnTop === false ? 1 : 2];
+  return { ...t, pourquoi: t.pourquoi.replace(/^TOP_(PETALE|COIN)/, debut) };
 }
 
 // « arête blanc-rouge », « coin blanc-rouge-vert ».
@@ -112,7 +130,7 @@ const FORMULE = {
   ],
 };
 
-const SANS_FACE = 'Tournez tout le cube, sans tourner de face,';
+const SANS_FACE = 'Tournez le cube entier sur lui-même, blanc toujours en bas,';
 
 function amenerText(etape, piece, centre, cas) {
   if (etape === 'croix') return `${SANS_FACE} pour avoir ${centre} devant vous.`;
@@ -126,13 +144,13 @@ function amenerText(etape, piece, centre, cas) {
 
 // Phrase d’un mouvement selon son rôle. pieceName porte son article (« l’arête blanc-bleu ») ;
 // cas, facultatif, précise la phrase quand le rôle seul ne suffit pas.
-export function roleText(role, { etape, pieceName: piece = 'la pièce', colorName, indexInFormula = 0, repetition = 1, cas } = {}) {
+export function roleText(role, { etape, pieceName: piece = 'la pièce', colorName, indexInFormula = 0, repetition = 1, cas, last = false } = {}) {
   const centre = colorName ? `le centre ${colorName}` : 'le centre de sa couleur';
   switch (role) {
     case 'amener':
       return amenerText(etape, piece, centre, cas);
     case 'liberer':
-      return 'Tournez le haut pour écarter un pétale : le mouvement suivant l’aurait fait descendre.';
+      return 'Tournez le haut pour écarter un pétale : sinon, le mouvement suivant le ferait descendre.';
     case 'basculer':
       return `La face avant fait passer ${piece} dans la rangée du milieu, à droite ; le blanc reste face à vous.`;
     case 'monter':
@@ -149,6 +167,9 @@ export function roleText(role, { etape, pieceName: piece = 'la pièce', colorNam
       const debut = role === 'inserer' && indexInFormula % 4 === 0 && repetition > 1
         ? `Répétition ${repetition} : vous recommencez la formule, jusqu’à ce que le coin soit dans sa case, blanc en bas. `
         : '';
+      if (role === 'inserer' && indexInFormula % 4 === 3 && last) {
+        return `${phrase.split('. ')[0]}. ${piece[0].toUpperCase()}${piece.slice(1)} est maintenant dans sa case, blanc en bas.`;
+      }
       return debut + phrase;
     }
   }

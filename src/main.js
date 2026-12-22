@@ -388,6 +388,7 @@ function roleContext(step, i, faceName) {
     colorName: step.etape === 'croix' ? faceName[step.piece[1]] : undefined,
     indexInFormula: k % 4,
     repetition: Math.floor(k / 4) + 1,
+    last: i === step.roles.lastIndexOf('inserer'),
   };
 }
 
@@ -404,7 +405,7 @@ function learnFrames() {
     const piece = `${pieces.indexOf(key(step)) + 1} sur ${pieces.length}`;
     // La situation décrit le cube affiché : au premier mouvement qui suit la rotation d'amenée.
     const situationAt = Math.max(0, step.roles.findIndex((r) => r !== 'amener'));
-    const situation = indexInStep === situationAt ? caseText(step.cas) : null;
+    const situation = indexInStep === situationAt ? caseText(step.cas, { turnTop: step.roles.includes('aligner') || step.roles.includes('placer') }) : null;
     const spokenIntro = `${indexInStep === 0 ? `${header}. ` : ''}${situation ? `Situation : ${situation.cas} ` : ''}`;
     const frame = { header, situation, shown: state, move, highlight: null, piece: step.piece };
     if (move === null) {
@@ -459,6 +460,7 @@ function renderStep() {
   $('guide-detail').hidden = !f.detail;
   $('guide-detail').textContent = f.detail ?? '';
   $('guide-progression').textContent = f.progress;
+  $('legende-piece').hidden = !f.piece;
   playFrame(f);
   $('btn-prec').disabled = app.step === 0;
   // Apprentissage : le dernier écran mène à l'écran de fin ; solution : fin de liste.

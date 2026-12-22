@@ -83,6 +83,7 @@ test('entourage d’une pièce tracé juste après son autocollant, avant les qu
   drawCube3D(ctx, SOLVED, VIEW_A, { colors, highlightStickers: [11], turn: { move: 'R', angle: Math.PI / 4 } });
   const i = ctx.ops.findIndex((o) => o.op === 'stroke' && o.style === '#ffd400');
   assert.ok(i > 0, 'entourage jaune tracé');
-  assert.equal(ctx.ops[i - 1].op, 'fill');
+  assert.equal(ctx.ops[i - 1].op, 'stroke');
+  assert.equal(ctx.ops[i - 2].op, 'fill');
   assert.ok(ctx.ops.slice(i + 1).some((o) => o.op === 'fill'), 'des quads plus proches sont peints après');
 });

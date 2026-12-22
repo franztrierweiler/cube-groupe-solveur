@@ -15,6 +15,7 @@ const VIEW_DIR = [1, 1, 1];
 const BODY = '#141414';
 const FACE_OUTLINE = '#ff2d95';
 const PIECE_OUTLINE = '#ffd400';
+const OUTLINE_SHADOW = '#1a1a1a';
 const DURATION = 600;
 
 // Deux directions orthogonales à la normale n, pour tracer un carré dans son plan.
@@ -122,6 +123,10 @@ export function drawCube3D(ctx, state, M, { colors, turn = null, highlightFace =
       [PIECE_OUTLINE, highlightStickers.includes(q.sticker)],
     ]) {
       if (!keep) continue;
+      // Trait sombre plus large dessous : l'entourage reste lisible sur une facette claire.
+      ctx.strokeStyle = OUTLINE_SHADOW;
+      ctx.lineWidth = outlineWidth * 1.8;
+      ctx.stroke();
       ctx.strokeStyle = color;
       ctx.lineWidth = outlineWidth;
       ctx.stroke();

@@ -174,6 +174,24 @@ test('phrases des rôles : nom de la pièce, couleur, répétition', () => {
   assert.doesNotMatch(roleText('inserer', { ...coin, repetition: 1 }), /Répétition/);
   assert.doesNotMatch(roleText('inserer', { ...coin, indexInFormula: 1, repetition: 2 }), /Répétition/);
 });
+test('caseText : tour du haut selon le solveur', () => {
+  for (const c of ['petale-descendre', 'coin-haut']) {
+    assert.match(caseText(c, { turnTop: true }).pourquoi, /^Vous tournez le haut/, c);
+    assert.doesNotMatch(caseText(c, { turnTop: false }).pourquoi, /tournez le haut pour mettre/, c);
+    assert.match(caseText(c, { turnTop: false }).pourquoi, /^Le (pétale|coin) est déjà/, c);
+    assert.match(caseText(c).pourquoi, /^Si besoin, vous tournez le haut/, c);
+    assert.doesNotMatch(caseText(c).pourquoi, /TOP_/, c);
+  }
+  assert.equal(caseText('croix-faite', { turnTop: false }), caseText('croix-faite'));
+});
+test('roleText : dernière insertion du coin', () => {
+  const coin = { etape: 'coins', pieceName: 'le coin blanc-rouge-vert', indexInFormula: 3, repetition: 2 };
+  assert.match(roleText('inserer', { ...coin, last: false }), /Si le coin blanc-rouge-vert n’est pas encore dans sa case/);
+  const t = roleText('inserer', { ...coin, last: true });
+  assert.match(t, /Le coin blanc-rouge-vert est maintenant dans sa case, blanc en bas/);
+  assert.doesNotMatch(t, /recommencez|Si /);
+  assert.doesNotMatch(t, NOTATION);
+});
 test('cas : sans notation', () => {
   for (const c of CASES) {
     const { cas, pourquoi } = caseText(c);
