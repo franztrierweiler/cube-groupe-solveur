@@ -138,7 +138,7 @@ export function roleText(role, { etape, pieceName: piece = 'la pièce', colorNam
     case 'monter':
       return `${MONTER[cas] ?? 'Cette face'} remonte ${piece} en haut, blanc vers le haut : un pétale de plus.`;
     case 'aligner':
-      return `Tournez le haut jusqu’à ce que ${piece} soit juste au-dessus de ${centre}.`;
+      return `Tournez le haut jusqu’à ce que ${piece} soit juste au-dessus du ${centre.slice(3)}.`;
     case 'poser':
       return `Un demi-tour de la face avant descend ${piece} sous ${centre}, blanc en bas : un bras de la croix de plus.`;
     case 'placer':

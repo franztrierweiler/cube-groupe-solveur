@@ -165,7 +165,8 @@ test('phrases des rôles : présentes, sans notation', () => {
 });
 test('phrases des rôles : nom de la pièce, couleur, répétition', () => {
   const ctx = { etape: 'croix', pieceName: 'l’arête blanc-bleu', colorName: 'bleu', indexInFormula: 0, repetition: 1 };
-  assert.match(roleText('aligner', ctx), /l’arête blanc-bleu.*centre bleu/);
+  assert.match(roleText('aligner', ctx), /l’arête blanc-bleu.* du centre bleu/);
+  assert.match(roleText('aligner', { ...ctx, colorName: undefined }), / du centre de sa couleur/);
   assert.match(roleText('amener', ctx), /centre bleu/);
   assert.match(roleText('amener', { ...ctx, etape: 'marguerite' }), /l’arête blanc-bleu/);
   const coin = { etape: 'coins', pieceName: 'le coin blanc-rouge-vert', indexInFormula: 0 };
