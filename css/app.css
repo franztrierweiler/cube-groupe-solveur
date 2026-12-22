@@ -311,7 +311,10 @@ code { font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
   line-height: 1.1;
   color: var(--accent);
 }
-.guide-description { font-size: 1.2rem; }
+.guide-description { font-size: 1.2rem; margin-bottom: 0.25rem; }
+.guide-detail { color: var(--discret); font-size: 0.9rem; margin-top: 0; }
+.entoure-face { color: #ff2d95; font-weight: 600; }
+.entoure-piece { color: #ffd400; font-weight: 600; }
 .auto { display: block; margin-top: 0.5rem; }
 .cas {
   background: var(--panneau);
@@ -321,6 +324,7 @@ code { font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
   margin: 1rem 0;
 }
 .cas p { margin: 0.45rem 0; }
+.cas .pourquoi { color: var(--discret); font-size: 0.9rem; }
 
 .etapes { padding-left: 1.2rem; }
 .etapes li { margin: 0.5rem 0; line-height: 1.5; }

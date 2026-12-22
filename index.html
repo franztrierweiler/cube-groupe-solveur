@@ -124,18 +124,20 @@
       <p id="guide-progression" class="progression"></p>
       <div id="guide-mouvement" class="guide-mouvement"></div>
       <p id="guide-description" class="guide-description"></p>
+      <p id="guide-detail" class="guide-detail" hidden></p>
       <div id="guide-cas" class="cas" hidden></div>
       <div class="photos">
         <figure><canvas id="guide-a" width="300" height="300"></canvas><figcaption>Haut, avant, droite</figcaption></figure>
         <figure><canvas id="guide-b" width="300" height="300"></canvas><figcaption>Cube retourné : bas, gauche, arrière</figcaption></figure>
       </div>
+      <p class="legende"><span class="entoure-face">Rose</span> : face à tourner · <span class="entoure-piece">Jaune</span> : pièce suivie</p>
       <div class="actions">
         <button id="btn-prec">◀ Précédent</button>
         <button id="btn-repeter">Répéter</button>
         <button id="btn-suiv" class="primaire">Suivant ▶</button>
       </div>
       <label class="auto"><input type="checkbox" id="chk-auto"> Enchaîner automatiquement</label>
-      <p class="aide">Clavier : espace ou → pour avancer, ← pour revenir. La face à tourner est entourée en rose.</p>
+      <p class="aide">Clavier : espace ou → pour avancer, ← pour revenir.</p>
       <div class="actions">
         <button id="btn-quitter-guide" data-retour-solution="Retour à la solution" data-retour-apercu="Retour à l'aperçu">Retour à la solution</button>
       </div>

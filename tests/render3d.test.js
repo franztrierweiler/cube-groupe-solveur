@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOLVED, applyMove, applyMoves, parseMove, randomScramble } from '../src/cube.js';
 import { VIEW_A, VIEW_B_HYPOTHESES, slotCenter, slotToSticker } from '../src/geometry.js';
-import { cubeQuads } from '../src/render3d.js';
+import { cubeQuads, drawCube3D } from '../src/render3d.js';
 
 // Générateur pseudo-aléatoire reproductible.
 function rng(seed) {
@@ -54,4 +54,35 @@ test('angle complet : image égale à celle de l’état suivant', () => {
 test('mi-tour : la couche tournée laisse voir des corps noirs', () => {
   const quads = cubeQuads(SOLVED, VIEW_A, { size: 300, turn: { move: 'R', angle: Math.PI / 4 } });
   assert.ok(quads.some((q) => q.fill === 'body'));
+});
+
+// Contexte factice : enregistre les remplissages et les traits, avec leur couleur.
+function recordingContext(size) {
+  const ops = [];
+  return {
+    ops,
+    canvas: { width: size, height: size },
+    clearRect() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    closePath() {},
+    fill() {
+      ops.push({ op: 'fill', style: this.fillStyle });
+    },
+    stroke() {
+      ops.push({ op: 'stroke', style: this.strokeStyle });
+    },
+  };
+}
+
+test('entourage d’une pièce tracé juste après son autocollant, avant les quads plus proches', () => {
+  const colors = Object.fromEntries(['U', 'R', 'F', 'D', 'L', 'B'].map((c) => [c, [0, 0, 0]]));
+  const ctx = recordingContext(300);
+  // Facette R3, tournée avec la couche R à mi-course : des quads plus proches la suivent.
+  drawCube3D(ctx, SOLVED, VIEW_A, { colors, highlightStickers: [11], turn: { move: 'R', angle: Math.PI / 4 } });
+  const i = ctx.ops.findIndex((o) => o.op === 'stroke' && o.style === '#ffd400');
+  assert.ok(i > 0, 'entourage jaune tracé');
+  assert.equal(ctx.ops[i - 1].op, 'fill');
+  assert.ok(ctx.ops.slice(i + 1).some((o) => o.op === 'fill'), 'des quads plus proches sont peints après');
 });

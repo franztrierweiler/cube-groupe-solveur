@@ -100,9 +100,11 @@ function pathPolygon(ctx, pts) {
 }
 
 // Peint le cube ; entoure en rose les facettes de la face highlightFace, en jaune celles de highlightStickers.
+// Chaque entourage est tracé juste après son autocollant : les quads plus proches, peints ensuite, le recouvrent.
 export function drawCube3D(ctx, state, M, { colors, turn = null, highlightFace = null, highlightStickers = [] } = {}) {
   const size = ctx.canvas.width;
   const quads = cubeQuads(state, M, { size, turn });
+  const outlineWidth = Math.max(3, size / 90);
   ctx.clearRect(0, 0, size, ctx.canvas.height);
   for (const q of quads) {
     pathPolygon(ctx, q.points);
@@ -113,23 +115,21 @@ export function drawCube3D(ctx, state, M, { colors, turn = null, highlightFace =
       ctx.strokeStyle = BODY;
       ctx.lineWidth = 1;
       ctx.stroke();
+      continue;
     }
-  }
-  ctx.lineWidth = Math.max(3, size / 90);
-  for (const [color, keep] of [
-    [FACE_OUTLINE, (s) => highlightFace && STICKERS[s].face === highlightFace],
-    [PIECE_OUTLINE, (s) => highlightStickers.includes(s)],
-  ]) {
-    ctx.strokeStyle = color;
-    for (const q of quads) {
-      if (q.sticker === null || !keep(q.sticker)) continue;
-      pathPolygon(ctx, q.points);
+    for (const [color, keep] of [
+      [FACE_OUTLINE, highlightFace && STICKERS[q.sticker].face === highlightFace],
+      [PIECE_OUTLINE, highlightStickers.includes(q.sticker)],
+    ]) {
+      if (!keep) continue;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = outlineWidth;
       ctx.stroke();
     }
   }
 }
 
-const reducedMotion = () =>
+export const prefersReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
@@ -141,7 +141,7 @@ export function animateMove(views, state, move, opts, onDone) {
     for (const { ctx, M } of views) drawCube3D(ctx, after, M, opts);
     onDone?.();
   };
-  if (reducedMotion() || typeof requestAnimationFrame !== 'function') {
+  if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
     finish();
     return () => {};
   }

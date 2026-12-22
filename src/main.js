@@ -5,17 +5,19 @@ import { VIEW_A, VIEW_B_HYPOTHESES } from './geometry.js';
 import { CORNER_FACELETS, EDGE_FACELETS } from './validate.js';
 import { analyze } from './analysis.js';
 import { phaseBoundary } from './phases.js';
-import { drawCube, drawTemplate, drawAnalysis, renderSyntheticPhoto, captureVideoFrame, sampleCanvas } from './vision.js';
+import { drawTemplate, drawAnalysis, renderSyntheticPhoto, captureVideoFrame, sampleCanvas } from './vision.js';
 import { drawStickers } from './stickers.js';
 import { speak, stopSpeaking, speechAvailable } from './speech.js';
 import { describeMove, holdingText, mathExplanationHtml } from './explain.js';
 import { solveFirstLayer } from './first-layer.js';
-import { ETAPES, caseText, holdingLearnText, pieceName } from './first-layer-text.js';
+import { ETAPES, caseText, holdingLearnText, pieceName, roleText } from './first-layer-text.js';
+import { drawCube3D, animateMove, prefersReducedMotion } from './render3d.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['ecran-menu', 'ecran-photo', 'ecran-analyse', 'ecran-solution', 'ecran-apercu', 'ecran-guide', 'ecran-fin-apprendre'];
 const AUTO_DELAY_MS = 2500;
 const SOLVE_TIMEOUT_MS = 20000;
+const LOOP_PAUSE_MS = 1000; // pause sur l'état après le mouvement, avant de rejouer l'animation
 
 const app = {
   mode: 'resoudre', // 'resoudre' (Kociemba) ou 'apprendre' (face blanche et couronne)
@@ -31,6 +33,8 @@ const app = {
   run: 0,
   speechToken: 0,
   autoTimer: null,
+  animCancel: null, // arrêt de l'animation en cours du guide
+  animTimer: null, // pause entre deux animations du guide
   stream: null,
 };
 
@@ -305,9 +309,7 @@ function openSolution() {
       ? 'Le cube est déjà résolu.'
       : `${n} mouvements : ${boundary} en phase 1, ${n - boundary} en phase 2. Calcul : ${ms} ms (initialisation du solveur : ${solver.initMs} ms, faite en arrière-plan).`;
   $('prise-en-main').innerHTML = `Tenez le cube avec le centre ${swatch('U')} ${faceName.U} en haut et le centre ${swatch('F')} ${faceName.F} face à vous (la face en bas à gauche sur la photo 1). Gardez cette orientation jusqu'à la fin.`;
-  const ctx = $('solution-vue').getContext('2d');
-  ctx.clearRect(0, 0, 200, 200);
-  drawCube(ctx, app.solution.states[0], VIEW_A, { colors: app.analysis.faceRgb });
+  drawCube3D($('solution-vue').getContext('2d'), app.solution.states[0], VIEW_A, { colors: app.analysis.faceRgb });
 
   const list = $('liste-mouvements');
   list.innerHTML = '';
@@ -331,7 +333,8 @@ $('btn-guide').addEventListener('click', () => {
 
 // ---------- Guide (solution Kociemba ou apprentissage) ----------
 
-// Un écran du guide : { big, text, spoken, progress, header, cas, shown, highlight }.
+// Un écran du guide : { big, text, detail, spoken, progress, header, situation, shown, move, highlight, piece }.
+// shown : état avant le mouvement move (null : pas de mouvement) ; piece : couleurs de la pièce suivie.
 function solutionFrames() {
   const { moves, states, boundary } = app.solution;
   const n = moves.length;
@@ -350,6 +353,7 @@ function solutionFrames() {
       spoken: `${intro}Mouvement ${s}. ${d.short}.`,
       progress: `Mouvement ${s} sur ${n} · phase ${s <= boundary ? 1 : 2}`,
       shown: states[i],
+      move: m,
       highlight: parseMove(m).face,
     });
   });
@@ -371,37 +375,50 @@ function stepHeader(step, faceName) {
   return step.piece ? `${titre} — ${pieceName(step.piece, faceName)}` : titre;
 }
 
+// Contexte de la phrase du i-ième mouvement d'une étape (voir roleText).
+function roleContext(step, i, faceName) {
+  const role = step.roles[i];
+  // Rang dans la suite des formules R U R′ U′ : leurs mouvements se suivent en fin d'étape.
+  const k = i - step.roles.indexOf(role);
+  const name = step.piece ? pieceName(step.piece, faceName) : null;
+  return {
+    etape: step.etape,
+    cas: step.cas,
+    pieceName: name ? (step.piece.length === 3 ? `le ${name}` : `l’${name}`) : undefined,
+    colorName: step.etape === 'croix' ? faceName[step.piece[1]] : undefined,
+    indexInFormula: k % 4,
+    repetition: Math.floor(k / 4) + 1,
+  };
+}
+
 function learnFrames() {
   const { faceName } = app.analysis;
   const { steps, start } = app.learn;
   let state = start;
   const prise = holdingLearnText(faceName[start[22]]);
-  const priseFrame = { big: 'Prise en main', text: prise, spoken: prise, progress: 'Préparation', shown: start, highlight: null };
+  const priseFrame = { big: 'Prise en main', text: prise, spoken: prise, progress: 'Préparation', shown: start, move: null, highlight: null, piece: null };
   const stepFrames = learnSequence(app.learn).map(({ step, move, indexInStep }) => {
     const key = (s) => s.piece?.join('') ?? '';
     const pieces = [...new Set(steps.filter((s) => s.etape === step.etape).map(key))];
     const header = stepHeader(step, faceName);
     const piece = `${pieces.indexOf(key(step)) + 1} sur ${pieces.length}`;
-    const { cas, pourquoi } = caseText(step.cas);
-    const firstOfStep = indexInStep === 0;
-    const casSpoken = firstOfStep ? ` Cas : ${cas} Pourquoi : ${pourquoi}` : '';
-    const frame = {
-      header,
-      cas: firstOfStep ? { cas, pourquoi } : null,
-      shown: state,
-      highlight: null,
-    };
+    // La situation décrit le cube affiché : au premier mouvement qui suit la rotation d'amenée.
+    const situationAt = Math.max(0, step.roles.findIndex((r) => r !== 'amener'));
+    const situation = indexInStep === situationAt ? caseText(step.cas) : null;
+    const spokenIntro = `${indexInStep === 0 ? `${header}. ` : ''}${situation ? `Situation : ${situation.cas} ` : ''}`;
+    const frame = { header, situation, shown: state, move, highlight: null, piece: step.piece };
     if (move === null) {
-      return { ...frame, big: '✓', text: 'Déjà en place : rien à faire ici.', progress: piece, spoken: `${header}. Déjà en place.${casSpoken}` };
+      return { ...frame, big: '✓', text: 'Déjà en place : rien à faire ici.', progress: piece, spoken: `${spokenIntro}Rien à faire ici.` };
     }
-    const d = describeMove(move);
+    const phrase = roleText(step.roles[indexInStep], roleContext(step, indexInStep, faceName));
     state = applyMove(state, move);
     return {
       ...frame,
       big: move,
-      text: d.long,
+      text: phrase,
+      detail: describeMove(move).long,
       progress: `${piece} · mouvement ${indexInStep + 1} sur ${step.moves.length}`,
-      spoken: `${firstOfStep ? `${header}.${casSpoken} ` : ''}${d.short}.`,
+      spoken: `${spokenIntro}${phrase}`,
       highlight: isRotation(move) ? null : parseMove(move).face,
     };
   });
@@ -420,32 +437,29 @@ function renderStep() {
   clearTimeout(app.autoTimer);
   const f = app.frames[app.step];
   const last = app.frames.length - 1;
-  const colors = app.analysis.faceRgb;
 
   $('guide-etape').hidden = !f.header;
   $('guide-etape').textContent = f.header ?? '';
-  $('guide-cas').hidden = !f.cas;
+  $('guide-cas').hidden = !f.situation;
   $('guide-cas').replaceChildren();
-  if (f.cas) {
-    for (const [label, text] of [['Cas', f.cas.cas], ['Pourquoi', f.cas.pourquoi]]) {
-      const p = document.createElement('p');
-      const b = document.createElement('strong');
-      b.textContent = `${label} : `;
-      p.append(b, text);
-      $('guide-cas').appendChild(p);
-    }
+  if (f.situation) {
+    const titre = document.createElement('p');
+    const b = document.createElement('strong');
+    b.textContent = 'Situation';
+    titre.appendChild(b);
+    const cas = document.createElement('p');
+    cas.textContent = f.situation.cas;
+    const pourquoi = document.createElement('p');
+    pourquoi.className = 'pourquoi';
+    pourquoi.textContent = f.situation.pourquoi;
+    $('guide-cas').append(titre, cas, pourquoi);
   }
   $('guide-mouvement').textContent = f.big;
   $('guide-description').textContent = f.text;
+  $('guide-detail').hidden = !f.detail;
+  $('guide-detail').textContent = f.detail ?? '';
   $('guide-progression').textContent = f.progress;
-  for (const [id, M] of [
-    ['guide-a', VIEW_A],
-    ['guide-b', VIEW_B_HYPOTHESES[0].M],
-  ]) {
-    const ctx = $(id).getContext('2d');
-    ctx.clearRect(0, 0, 300, 300);
-    drawCube(ctx, f.shown, M, { colors, highlightFace: f.highlight ?? null });
-  }
+  playFrame(f);
   $('btn-prec').disabled = app.step === 0;
   // Apprentissage : le dernier écran mène à l'écran de fin ; solution : fin de liste.
   $('btn-suiv').disabled = app.guide === 'solution' && app.step === last;
@@ -456,6 +470,46 @@ function renderStep() {
     if (token === app.speechToken) scheduleAuto();
   });
   if (!speechAvailable) scheduleAuto();
+}
+
+// Facettes de la pièce de couleurs piece dans state (aucune si piece est null).
+function pieceStickers(state, piece) {
+  if (!piece) return [];
+  const slots = piece.length === 3 ? CORNER_FACELETS : EDGE_FACELETS;
+  return slots.find((facelets) => facelets.every((k) => piece.includes(state[k]))) ?? [];
+}
+
+const VIEWS = [
+  ['a', VIEW_A],
+  ['b', VIEW_B_HYPOTHESES[0].M],
+];
+const viewsOf = (prefix) => VIEWS.map(([suffix, M]) => ({ ctx: $(`${prefix}-${suffix}`).getContext('2d'), M }));
+const paint = (views, state, opts) => views.forEach(({ ctx, M }) => drawCube3D(ctx, state, M, opts));
+
+// Dessine l'écran du guide et rejoue son mouvement en boucle : animation depuis l'état avant,
+// pause sur l'état après, puis retour à l'état avant. Mouvement réduit : image fixe de l'état avant.
+function playFrame(f) {
+  stopAnimation();
+  const views = viewsOf('guide');
+  const opts = (state) => ({ colors: app.analysis.faceRgb, highlightFace: f.highlight ?? null, highlightStickers: pieceStickers(state, f.piece) });
+  paint(views, f.shown, opts(f.shown));
+  if (!f.move || prefersReducedMotion()) return;
+  const after = applyMove(f.shown, f.move);
+  const cycle = () => {
+    app.animCancel = animateMove(views, f.shown, f.move, opts(f.shown), () => {
+      app.animCancel = null;
+      paint(views, after, opts(after)); // pièce suivie entourée à sa nouvelle place
+      app.animTimer = setTimeout(cycle, LOOP_PAUSE_MS);
+    });
+  };
+  cycle();
+}
+
+function stopAnimation() {
+  app.animCancel?.();
+  app.animCancel = null;
+  clearTimeout(app.animTimer);
+  app.animTimer = null;
 }
 
 function scheduleAuto() {
@@ -476,9 +530,10 @@ function go(delta) {
   renderStep();
 }
 
-// Arrête voix et enchaînement automatique du guide.
+// Arrête voix, animation et enchaînement automatique du guide.
 function stopGuide() {
   clearTimeout(app.autoTimer);
+  stopAnimation();
   app.speechToken++;
   stopSpeaking();
 }
@@ -503,11 +558,7 @@ document.addEventListener('keydown', (e) => {
 const faceMoveCount = (moves) => moves.filter((m) => !isRotation(m)).length;
 
 function drawViews(prefix, state) {
-  for (const [suffix, M] of [['a', VIEW_A], ['b', VIEW_B_HYPOTHESES[0].M]]) {
-    const ctx = $(`${prefix}-${suffix}`).getContext('2d');
-    ctx.clearRect(0, 0, 300, 300);
-    drawCube(ctx, state, M, { colors: app.analysis.faceRgb });
-  }
+  paint(viewsOf(prefix), state, { colors: app.analysis.faceRgb });
 }
 
 function openApercu() {
