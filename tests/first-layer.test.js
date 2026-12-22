@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SOLVED, FACES, applyMove, applyMoves, randomScramble, isRotation } from '../src/cube.js';
 import { describeMove } from '../src/explain.js';
 import { orientWhiteDown, daisyDone, crossDone, cornerSolved, whiteFaceDone, solveCross, solveFirstLayer } from '../src/first-layer.js';
-import { caseText, pieceName } from '../src/first-layer-text.js';
+import { caseText, pieceName, roleText } from '../src/first-layer-text.js';
 
 // Générateur pseudo-aléatoire reproductible.
 function rng(seed) {
@@ -143,4 +143,41 @@ test('chaque cas a un texte', () => {
     assert.ok(t.cas.length > 10 && t.pourquoi.length > 10, c);
   }
   assert.equal(pieceName(['U', 'R', 'F'], { U: 'blanc', R: 'rouge', F: 'vert' }), 'coin blanc-rouge-vert');
+});
+
+const CASES = ['croix-faite', 'petale-en-place', 'arete-haut-retournee', 'arete-milieu-blanc-devant', 'arete-milieu-blanc-droite', 'arete-bas-blanc-dessous', 'arete-bas-blanc-cote', 'petale-descendre', 'coin-en-place', 'coin-bas-mal-place', 'coin-haut', 'coin-tourne-en-place'];
+const ROLES = ['amener', 'liberer', 'basculer', 'monter', 'aligner', 'poser', 'placer', 'sortir', 'inserer'];
+const NOTATION = /(^|[\s(«])[URFDLB](2|'|′)?(?=[\s.,;:)»]|$)/;
+test('phrases des rôles : présentes, sans notation', () => {
+  const ctx = { etape: 'coins', pieceName: 'le coin blanc-rouge-vert', colorName: 'rouge', indexInFormula: 0, repetition: 1 };
+  for (const role of ROLES) {
+    for (const etape of ['marguerite', 'croix', 'coins']) {
+      for (let i = 0; i < 4; i++) {
+        for (const cas of [undefined, ...CASES]) {
+          const t = roleText(role, { ...ctx, etape, cas, indexInFormula: i, repetition: 2 });
+          assert.ok(t.length > 15, role);
+          assert.doesNotMatch(t, NOTATION, `${role} : ${t}`);
+          assert.doesNotMatch(t, /undefined|null/, `${role} : ${t}`);
+        }
+      }
+    }
+  }
+});
+test('phrases des rôles : nom de la pièce, couleur, répétition', () => {
+  const ctx = { etape: 'croix', pieceName: 'l’arête blanc-bleu', colorName: 'bleu', indexInFormula: 0, repetition: 1 };
+  assert.match(roleText('aligner', ctx), /l’arête blanc-bleu.*centre bleu/);
+  assert.match(roleText('amener', ctx), /centre bleu/);
+  assert.match(roleText('amener', { ...ctx, etape: 'marguerite' }), /l’arête blanc-bleu/);
+  const coin = { etape: 'coins', pieceName: 'le coin blanc-rouge-vert', indexInFormula: 0 };
+  assert.match(roleText('inserer', { ...coin, repetition: 2 }), /^Répétition 2/);
+  assert.doesNotMatch(roleText('inserer', { ...coin, repetition: 1 }), /Répétition/);
+  assert.doesNotMatch(roleText('inserer', { ...coin, indexInFormula: 1, repetition: 2 }), /Répétition/);
+});
+test('cas : sans notation', () => {
+  for (const c of CASES) {
+    const { cas, pourquoi } = caseText(c);
+    assert.doesNotMatch(cas, NOTATION, c);
+    assert.doesNotMatch(pourquoi, NOTATION, c);
+    assert.doesNotMatch(`${cas} ${pourquoi}`, /couche|en haut à droite/, c);
+  }
 });
