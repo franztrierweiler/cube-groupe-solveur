@@ -456,6 +456,7 @@ function renderStep() {
     $('guide-cas').append(titre, cas, pourquoi);
   }
   $('guide-mouvement').textContent = f.big;
+  $('guide-mouvement').classList.toggle('libelle', f.big.length > 3);
   $('guide-description').textContent = f.text;
   $('guide-detail').hidden = !f.detail;
   $('guide-detail').textContent = f.detail ?? '';

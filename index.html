@@ -33,8 +33,43 @@
       </div>
       <div class="accueil-ardoise" aria-hidden="true">
         <div class="ardoise">
-          <p class="craie">R U R′ U′</p>
-          <canvas id="sticker-cube" class="sticker sticker-cube" width="28" height="28"></canvas>
+          <p id="craie-date" class="craie-date"></p>
+          <p class="craie">Leçon de géométrie dans l’espace</p>
+          <svg class="figure-craie" viewBox="0 0 420 300" role="img" aria-label="Cube avec une face, une arête et un sommet désignés">
+            <defs>
+              <filter id="craie-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+              <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></marker>
+            </defs>
+            <g filter="url(#craie-grain)">
+              <polygon class="face-marquee" points="110,255 245,255 245,120 110,120"/>
+              <g class="trait">
+                <polygon points="110,255 245,255 245,120 110,120"/>
+                <polyline points="110,120 180,70 315,70 245,120"/>
+                <polyline points="315,70 315,205 245,255"/>
+              </g>
+              <g class="trait cache">
+                <polyline points="110,255 180,205 315,205"/>
+                <line x1="180" y1="205" x2="180" y2="70"/>
+              </g>
+              <circle class="point" cx="315" cy="70" r="4"/>
+              <g class="trait fin">
+                <path d="M62 92 Q 110 110 160 170" marker-end="url(#fleche)"/>
+                <path d="M352 262 Q 320 250 284 232" marker-end="url(#fleche)"/>
+                <path d="M336 38 Q 328 48 321 63" marker-end="url(#fleche)"/>
+              </g>
+              <text x="22" y="84">Face</text>
+              <text x="330" y="284">Arête</text>
+              <text x="306" y="30">Sommet</text>
+            </g>
+          </svg>
+          <svg class="brosse" viewBox="0 0 160 52" aria-hidden="true">
+            <ellipse cx="80" cy="47" rx="74" ry="5" fill="rgba(255,255,255,0.16)"/>
+            <rect x="6" y="30" width="148" height="14" rx="3" fill="#6b6f72"/>
+            <rect x="6" y="38" width="148" height="6" rx="2" fill="#d9d9d4" opacity="0.55"/>
+            <rect x="2" y="8" width="156" height="24" rx="10" fill="#b8743a"/>
+            <rect x="8" y="12" width="144" height="5" rx="2.5" fill="#d79a5c" opacity="0.7"/>
+            <path d="M20 24 Q 80 20 140 25" stroke="#8e5527" stroke-width="1.5" fill="none" opacity="0.6"/>
+          </svg>
           <canvas id="sticker-fleur" class="sticker sticker-fleur" width="11" height="11"></canvas>
           <canvas id="sticker-ardoise" class="sticker sticker-ardoise" width="26" height="11"></canvas>
         </div>

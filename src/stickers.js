@@ -1,16 +1,5 @@
 // Autocollants en pixel art de l'écran d'accueil : dessinés en très basse résolution,
 // puis agrandis par le CSS (image-rendering: pixelated).
-import { SOLVED, applyMoves } from './cube.js';
-import { VIEW_A } from './geometry.js';
-import { drawCube, SIM_PALETTE } from './vision.js';
-
-// Cube mélangé, vu depuis un sommet.
-function drawPixelCube(canvas) {
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  drawCube(ctx, applyMoves(SOLVED, "R U R' F2 L D'"), VIEW_A, { colors: SIM_PALETTE, shading: [1, 0.82, 0.92] });
-}
-
 // Marguerite : centre jaune, quatre pétales blancs (première étape de la méthode).
 const FLOWER = [
   '....www....',
@@ -62,8 +51,14 @@ function drawSlate(canvas) {
   }
 }
 
+// Date du jour écrite à la craie, comme en haut d'un tableau d'école.
+function writeDate(el) {
+  const d = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+  el.textContent = d.charAt(0).toUpperCase() + d.slice(1);
+}
+
 export function drawStickers() {
-  drawPixelCube(document.getElementById('sticker-cube'));
+  writeDate(document.getElementById('craie-date'));
   drawFlower(document.getElementById('sticker-fleur'));
   drawSlate(document.getElementById('sticker-ardoise'));
 }
