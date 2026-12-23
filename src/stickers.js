@@ -1,32 +1,5 @@
-// Autocollants en pixel art de l'écran d'accueil : dessinés en très basse résolution,
-// puis agrandis par le CSS (image-rendering: pixelated).
-// Marguerite : centre jaune, quatre pétales blancs (première étape de la méthode).
-const FLOWER = [
-  '....www....',
-  '...wwwww...',
-  '...wwwww...',
-  '.ww.www.ww.',
-  'wwww.y.wwww',
-  'wwwwyyywwww',
-  'wwww.y.wwww',
-  '.ww.www.ww.',
-  '...wwwww...',
-  '...wwwww...',
-  '....www....',
-];
-const FLOWER_COLORS = { w: '#f4f4ef', y: '#f8ce18' };
-
-function drawFlower(canvas) {
-  const ctx = canvas.getContext('2d');
-  FLOWER.forEach((row, y) =>
-    [...row].forEach((c, x) => {
-      if (c === '.') return;
-      ctx.fillStyle = FLOWER_COLORS[c];
-      ctx.fillRect(x, y, 1, 1);
-    }),
-  );
-}
-
+// Autocollant en pixel art de l'écran d'accueil : dessiné en très basse résolution,
+// puis agrandi par le CSS (image-rendering: pixelated).
 // Petite ardoise portant la suite des coins, en lettres de 5 pixels de haut.
 const GLYPHS = {
   R: ['##.', '#.#', '##.', '#.#', '#.#'],
@@ -59,6 +32,5 @@ function writeDate(el) {
 
 export function drawStickers() {
   writeDate(document.getElementById('craie-date'));
-  drawFlower(document.getElementById('sticker-fleur'));
   drawSlate(document.getElementById('sticker-ardoise'));
 }

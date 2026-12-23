@@ -35,29 +35,53 @@
         <div class="ardoise">
           <p id="craie-date" class="craie-date"></p>
           <p class="craie">Leçon de géométrie dans l’espace</p>
-          <svg class="figure-craie" viewBox="0 0 500 270" role="img" aria-label="Patron d’un cube d’arête a, avec les formules de surface et de volume">
+          <svg class="figure-craie" viewBox="0 0 520 392" role="img" aria-label="Cube avec une face, une arête et un sommet désignés, et son patron avec les formules de surface et de volume">
             <defs>
               <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></marker>
             </defs>
             <g>
-              <rect class="face-marquee" x="115" y="95" width="75" height="75"/>
+              <rect class="face-marquee" x="70" y="75" width="90" height="90"/>
               <g class="trait">
-                <polygon points="115,20 190,20 190,95 340,95 340,170 190,170 190,245 115,245 115,170 40,170 40,95 115,95"/>
+                <rect x="70" y="75" width="90" height="90"/>
+                <polyline points="70,75 115,42 205,42 160,75"/>
+                <polyline points="205,42 205,132 160,165"/>
               </g>
               <g class="trait cache">
-                <rect x="115" y="95" width="75" height="75"/>
-                <line x1="265" y1="95" x2="265" y2="170"/>
+                <polyline points="70,165 115,132 205,132"/>
+                <line x1="115" y1="132" x2="115" y2="42"/>
+              </g>
+              <circle class="point" cx="205" cy="42" r="4"/>
+              <g class="trait fin">
+                <path d="M36 58 Q 68 78 98 112" marker-end="url(#fleche)"/>
+                <path d="M222 160 Q 206 160 187 151" marker-end="url(#fleche)"/>
+                <path d="M228 24 Q 218 28 210 36" marker-end="url(#fleche)"/>
+              </g>
+              <text x="4" y="50">Face</text>
+              <text x="228" y="166">Arête</text>
+              <text x="234" y="26">Sommet</text>
+              <text x="290" y="68">6 faces : des carrés</text>
+              <text x="290" y="101">12 arêtes : côtés des faces</text>
+              <text x="290" y="134">8 sommets : coins du cube</text>
+            </g>
+            <g>
+              <rect class="face-marquee" x="102" y="257" width="62" height="62"/>
+              <g class="trait">
+                <polygon points="102,195 164,195 164,257 288,257 288,319 164,319 164,381 102,381 102,319 40,319 40,257 102,257"/>
+              </g>
+              <g class="trait cache">
+                <rect x="102" y="257" width="62" height="62"/>
+                <line x1="226" y1="257" x2="226" y2="319"/>
               </g>
               <g class="trait fin">
-                <line x1="26" y1="98" x2="26" y2="167" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
+                <line x1="26" y1="260" x2="26" y2="316" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
               </g>
+              <text x="4" y="293">a</text>
+              <text x="122" y="294">a²</text>
+              <text x="184" y="209">Patron du cube</text>
+              <text x="184" y="241">Une face : a × a = a²</text>
+              <text x="184" y="347">Surface : S = 6 × a²</text>
+              <text x="184" y="380">Volume : V = a × a × a = a³</text>
             </g>
-            <text x="4" y="138">a</text>
-            <text x="140" y="140">a²</text>
-            <text x="212" y="34">Patron du cube</text>
-            <text x="212" y="70">Une face : a × a = a²</text>
-            <text x="212" y="204">Surface : S = 6 × a²</text>
-            <text x="212" y="243">Volume : V = a × a × a = a³</text>
           </svg>
           <svg class="brosse" viewBox="0 0 160 52" aria-hidden="true">
             <ellipse cx="80" cy="47" rx="74" ry="5" fill="rgba(255,255,255,0.16)"/>
@@ -67,7 +91,6 @@
             <rect x="8" y="12" width="144" height="5" rx="2.5" fill="#d79a5c" opacity="0.7"/>
             <path d="M20 24 Q 80 20 140 25" stroke="#8e5527" stroke-width="1.5" fill="none" opacity="0.6"/>
           </svg>
-          <canvas id="sticker-fleur" class="sticker sticker-fleur" width="11" height="11"></canvas>
           <canvas id="sticker-ardoise" class="sticker sticker-ardoise" width="26" height="11"></canvas>
         </div>
       </div>

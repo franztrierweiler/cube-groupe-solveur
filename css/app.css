@@ -157,16 +157,15 @@ button .bientot { display: block; }
     linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
   background-size: 25% 30%;
   background-color: var(--gazon);
-  padding: 3.5rem 0 0 3.5rem;
+  padding: 2.75rem;
   overflow: hidden;
 }
 .ardoise {
   position: relative;
+  box-sizing: border-box;
   height: 100%;
-  min-height: 420px;
+  min-height: 580px;
   border: 14px solid var(--cadre);
-  border-right: 0;
-  border-bottom: 0;
   background:
     radial-gradient(ellipse at 70% 30%, rgba(255, 255, 255, 0.07), transparent 55%),
     radial-gradient(ellipse at 20% 80%, rgba(255, 255, 255, 0.05), transparent 50%),
@@ -208,15 +207,16 @@ button .bientot { display: block; }
 }
 .figure-craie {
   position: absolute;
-  left: 6%;
-  top: 30%;
-  width: 88%;
-  max-width: 620px;
+  left: 5%;
+  top: 25%;
+  width: 90%;
+  height: 59%;
   color: rgba(255, 255, 255, 0.85);
 }
 .figure-craie .trait { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .figure-craie .cache { stroke-dasharray: 9 8; stroke-width: 2.2; opacity: 0.75; }
 .figure-craie .fin { stroke-width: 1.8; }
+.figure-craie .point { fill: currentColor; }
 .figure-craie .face-marquee { fill: rgba(255, 255, 255, 0.1); }
 .figure-craie text {
   fill: currentColor;
@@ -232,17 +232,15 @@ button .bientot { display: block; }
     drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
     drop-shadow(4px 6px 0 rgba(0, 0, 0, 0.3));
 }
-.sticker-fleur { width: 60px; height: 60px; left: 84%; top: 30%; transform: rotate(-12deg); }
 .sticker-ardoise { width: 117px; height: 50px; left: 60%; top: 84%; transform: rotate(4deg); }
 
 @media (max-width: 820px) {
   .ecran.accueil { grid-template-columns: 1fr; min-height: 0; }
   .accueil-texte { padding: 3rem 1.5rem; }
-  .accueil-ardoise { padding: 2rem 0 0 2rem; }
-  .ardoise { min-height: 440px; }
-  .figure-craie { top: 32%; width: 88%; }
+  .accueil-ardoise { padding: 1.25rem; }
+  .ardoise { min-height: 480px; }
+  .figure-craie { left: 3%; width: 94%; }
   .brosse { width: 110px; left: 8%; top: 87%; }
-  .sticker-fleur { display: none; }
   .sticker-ardoise { width: 94px; height: 40px; left: 60%; top: 85%; }
   .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .marque span { display: none; }
