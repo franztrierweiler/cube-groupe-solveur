@@ -96,8 +96,8 @@ const solver = (() => {
 // ---------- Caméra et photos ----------
 
 const INSTRUCTIONS = [
-  'Placez un sommet du cube au centre du gabarit : une face en haut, deux faces en bas à gauche et à droite. Les traits du gabarit doivent suivre les rangées de facettes. Éclairage uniforme, sans reflet.',
-  'Retournez le cube, tête en bas, pour montrer le sommet opposé : les trois faces encore jamais photographiées. Placez ce sommet au centre du gabarit.',
+  'Place un sommet du cube au centre du gabarit : une face en haut, deux faces en bas à gauche et à droite. Les traits du gabarit doivent suivre les rangées de facettes. Éclairage uniforme, sans reflet.',
+  'Retourne le cube, tête en bas, pour montrer le sommet opposé : les trois faces encore jamais photographiées. Place ce sommet au centre du gabarit.',
 ];
 
 async function startCamera() {
@@ -105,7 +105,7 @@ async function startCamera() {
   const status = $('camera-statut');
   $('btn-photo').disabled = true;
   if (!navigator.mediaDevices?.getUserMedia) {
-    status.textContent = 'Caméra non disponible dans ce contexte (page servie en HTTPS ou sur localhost requise). Utilisez la simulation.';
+    status.textContent = 'Caméra non disponible dans ce contexte (page servie en HTTPS ou sur localhost requise). Utilise la simulation.';
     return;
   }
   status.textContent = 'Ouverture de la caméra…';
@@ -125,7 +125,7 @@ async function startCamera() {
     $('btn-photo').disabled = false;
   } catch (err) {
     app.stream = null;
-    status.textContent = `Caméra indisponible (${err.name}). Utilisez la simulation.`;
+    status.textContent = `Caméra indisponible (${err.name}). Utilise la simulation.`;
   }
 }
 
@@ -308,7 +308,7 @@ function openSolution() {
     n === 0
       ? 'Le cube est déjà résolu.'
       : `${n} mouvements : ${boundary} en phase 1, ${n - boundary} en phase 2. Calcul : ${ms} ms (initialisation du solveur : ${solver.initMs} ms, faite en arrière-plan).`;
-  $('prise-en-main').innerHTML = `Tenez le cube avec le centre ${swatch('U')} ${faceName.U} en haut et le centre ${swatch('F')} ${faceName.F} face à vous (la face en bas à gauche sur la photo 1). Gardez cette orientation jusqu'à la fin.`;
+  $('prise-en-main').innerHTML = `Tiens le cube avec le centre ${swatch('U')} ${faceName.U} en haut et le centre ${swatch('F')} ${faceName.F} face à toi (la face en bas à gauche sur la photo 1). Garde cette orientation jusqu'à la fin.`;
   drawCube3D($('solution-vue').getContext('2d'), app.solution.states[0], VIEW_A, { colors: app.analysis.faceRgb });
 
   const list = $('liste-mouvements');

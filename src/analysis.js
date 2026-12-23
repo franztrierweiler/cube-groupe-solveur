@@ -48,7 +48,7 @@ export function analyze(rgbA, rgbB) {
   }
   if (shared === 3) {
     checks.push({ ok: false, text: 'Les deux photos montrent le même sommet' });
-    return fail(['Les trois centres de la photo 2 ont les couleurs de ceux de la photo 1 : le même sommet a été photographié deux fois. Retournez le cube pour photographier le sommet opposé.']);
+    return fail(['Les trois centres de la photo 2 ont les couleurs de ceux de la photo 1 : le même sommet a été photographié deux fois. Retourne le cube pour photographier le sommet opposé.']);
   }
   if (shared > 0) {
     checks.push({ ok: false, text: 'Les photos ont des faces en commun' });
@@ -58,7 +58,7 @@ export function analyze(rgbA, rgbB) {
     for (let b = a + 1; b < 6; b++) {
       if (colorDistance(centers[a], centers[b]) < DISTINCT_THRESHOLD) {
         checks.push({ ok: false, text: 'Deux centres ont la même couleur' });
-        return fail([`Deux centres de la photo ${a < 3 ? 1 : 2} ont des couleurs trop proches. Vérifiez le cadrage et l'éclairage.`]);
+        return fail([`Deux centres de la photo ${a < 3 ? 1 : 2} ont des couleurs trop proches. Vérifie le cadrage et l'éclairage.`]);
       }
     }
   }

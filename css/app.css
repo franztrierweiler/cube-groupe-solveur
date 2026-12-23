@@ -117,10 +117,10 @@ button .bientot { display: block; }
   padding: 4rem clamp(1.5rem, 5vw, 4.5rem);
 }
 .titre-geant {
-  font-size: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
   font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: 0.95;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
   margin: 0 0 2rem;
 }
 .chapeau { font-size: 1.15rem; max-width: 34rem; margin: 0 0 2.5rem; }

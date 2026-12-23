@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { SOLVED, FACES, applyMove, applyMoves, randomScramble, isRotation } from '../src/cube.js';
 import { describeMove } from '../src/explain.js';
 import { orientWhiteDown, daisyDone, crossDone, cornerSolved, whiteFaceDone, solveCross, solveFirstLayer } from '../src/first-layer.js';
@@ -176,10 +177,10 @@ test('phrases des rôles : nom de la pièce, couleur, répétition', () => {
 });
 test('caseText : tour du haut selon le solveur', () => {
   for (const c of ['petale-descendre', 'coin-haut']) {
-    assert.match(caseText(c, { turnTop: true }).pourquoi, /^Vous tournez le haut/, c);
-    assert.doesNotMatch(caseText(c, { turnTop: false }).pourquoi, /tournez le haut pour mettre/, c);
+    assert.match(caseText(c, { turnTop: true }).pourquoi, /^Tu tournes le haut/, c);
+    assert.doesNotMatch(caseText(c, { turnTop: false }).pourquoi, /tournes le haut pour mettre/, c);
     assert.match(caseText(c, { turnTop: false }).pourquoi, /^Le (pétale|coin) est déjà/, c);
-    assert.match(caseText(c).pourquoi, /^Si besoin, vous tournez le haut/, c);
+    assert.match(caseText(c).pourquoi, /^Si besoin, tu tournes le haut/, c);
     assert.doesNotMatch(caseText(c).pourquoi, /TOP_/, c);
   }
   assert.equal(caseText('croix-faite', { turnTop: false }), caseText('croix-faite'));
@@ -189,7 +190,7 @@ test('roleText : dernière insertion du coin', () => {
   assert.match(roleText('inserer', { ...coin, last: false }), /Si le coin blanc-rouge-vert n’est pas encore dans sa case/);
   const t = roleText('inserer', { ...coin, last: true });
   assert.match(t, /Le coin blanc-rouge-vert est maintenant dans sa case, blanc en bas/);
-  assert.doesNotMatch(t, /recommencez|Si /);
+  assert.doesNotMatch(t, /recommence|Si /);
   assert.doesNotMatch(t, NOTATION);
 });
 test('cas : sans notation', () => {
@@ -198,5 +199,12 @@ test('cas : sans notation', () => {
     assert.doesNotMatch(cas, NOTATION, c);
     assert.doesNotMatch(pourquoi, NOTATION, c);
     assert.doesNotMatch(`${cas} ${pourquoi}`, /couche|en haut à droite/, c);
+  }
+});
+test('textes de l’application : tutoiement', () => {
+  const src = new URL('../src/', import.meta.url);
+  const files = [new URL('../index.html', import.meta.url), ...readdirSync(src).map((f) => new URL(f, src))];
+  for (const f of files) {
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /(?<!\p{L})(vous|votre|vos|(?!assez|chez)\p{L}+ez)(?!\p{L})/iu, f.pathname);
   }
 });
