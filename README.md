@@ -33,4 +33,6 @@ Le menu propose deux parcours. « Apprendre à résoudre une face, avec couronne
 
 Le solveur Kociemba est [cubejs](https://github.com/ldez/cubejs) (licence MIT), copié dans `vendor/cubejs/`.
 
+L'écriture cursive du tableau est la police [Playwrite France Traditionnelle](https://fonts.google.com/specimen/Playwrite+FR+Trad) (licence OFL), copiée dans `vendor/playwrite-fr-trad/`.
+
 Non traité dans cette version : correction de la balance des blancs, image miroir des webcams frontales, photos libres sans gabarit.

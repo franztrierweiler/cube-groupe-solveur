@@ -35,32 +35,29 @@
         <div class="ardoise">
           <p id="craie-date" class="craie-date"></p>
           <p class="craie">Leçon de géométrie dans l’espace</p>
-          <svg class="figure-craie" viewBox="0 0 420 300" role="img" aria-label="Cube avec une face, une arête et un sommet désignés">
+          <svg class="figure-craie" viewBox="0 0 500 270" role="img" aria-label="Patron d’un cube d’arête a, avec les formules de surface et de volume">
             <defs>
-              <filter id="craie-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
               <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></marker>
             </defs>
-            <g filter="url(#craie-grain)">
-              <polygon class="face-marquee" points="110,255 245,255 245,120 110,120"/>
+            <g>
+              <rect class="face-marquee" x="115" y="95" width="75" height="75"/>
               <g class="trait">
-                <polygon points="110,255 245,255 245,120 110,120"/>
-                <polyline points="110,120 180,70 315,70 245,120"/>
-                <polyline points="315,70 315,205 245,255"/>
+                <polygon points="115,20 190,20 190,95 340,95 340,170 190,170 190,245 115,245 115,170 40,170 40,95 115,95"/>
               </g>
               <g class="trait cache">
-                <polyline points="110,255 180,205 315,205"/>
-                <line x1="180" y1="205" x2="180" y2="70"/>
+                <rect x="115" y="95" width="75" height="75"/>
+                <line x1="265" y1="95" x2="265" y2="170"/>
               </g>
-              <circle class="point" cx="315" cy="70" r="4"/>
               <g class="trait fin">
-                <path d="M62 92 Q 110 110 160 170" marker-end="url(#fleche)"/>
-                <path d="M352 262 Q 320 250 284 232" marker-end="url(#fleche)"/>
-                <path d="M336 38 Q 328 48 321 63" marker-end="url(#fleche)"/>
+                <line x1="26" y1="98" x2="26" y2="167" marker-start="url(#fleche)" marker-end="url(#fleche)"/>
               </g>
-              <text x="22" y="84">Face</text>
-              <text x="330" y="284">Arête</text>
-              <text x="306" y="30">Sommet</text>
             </g>
+            <text x="4" y="138">a</text>
+            <text x="140" y="140">a²</text>
+            <text x="212" y="34">Patron du cube</text>
+            <text x="212" y="70">Une face : a × a = a²</text>
+            <text x="212" y="204">Surface : S = 6 × a²</text>
+            <text x="212" y="243">Volume : V = a × a × a = a³</text>
           </svg>
           <svg class="brosse" viewBox="0 0 160 52" aria-hidden="true">
             <ellipse cx="80" cy="47" rx="74" ry="5" fill="rgba(255,255,255,0.16)"/>
