@@ -5,25 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cube groupe solveur</title>
   <link rel="icon" href="docs/logo.svg">
-  <link rel="stylesheet" href="css/app.css">
-  <script type="module" src="src/main.js"></script>
+  <link rel="stylesheet" href="css/app.css?v=2">
+  <script type="module" src="src/main.js?v=2"></script>
 </head>
 <body>
-  <header>
-    <button class="marque btn-menu" aria-label="Accueil">
-      <img src="docs/logo.svg" alt="" width="28" height="28">
-      <span>Cube groupe solveur</span>
-    </button>
-    <nav class="onglets">
-      <button id="nav-apprendre">Apprendre</button>
-      <button disabled>Résoudre <span aria-hidden="true">🎄</span></button>
-    </nav>
-  </header>
-
   <main>
     <section id="ecran-menu" class="ecran accueil" hidden>
       <div class="accueil-texte">
-        <p class="surtitre">Cube groupe solveur · version expérimentale</p>
         <h2 class="titre-geant">Du chaos à la couronne.</h2>
         <p class="chapeau">Photographie ton cube mélangé. L'application reconnaît ses couleurs, vérifie qu'il est valide, puis t'apprend, geste par geste, à faire la face blanche et sa couronne.</p>
         <div class="menu">
@@ -35,11 +23,13 @@
         <div class="ardoise">
           <p id="craie-date" class="craie-date"></p>
           <p class="craie">Leçon de géométrie dans l’espace</p>
-          <svg class="figure-craie" viewBox="0 0 520 392" role="img" aria-label="Cube avec une face, une arête et un sommet désignés, et son patron avec les formules de surface et de volume">
+          <svg class="figure-craie" viewBox="0 0 540 500" role="img" aria-label="Cube avec une face, une arête et un sommet désignés, et son patron avec les formules de surface et de volume, et quatre rotations de faces">
             <defs>
+              <filter id="craie-grain" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4 0 0 0 -1.1"/><feComposite in="SourceGraphic" operator="in"/></filter>
+              <marker id="fleche-jaune" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#ffe07a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
               <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></marker>
             </defs>
-            <g>
+            <g filter="url(#craie-grain)">
               <rect class="face-marquee" x="70" y="75" width="90" height="90"/>
               <g class="trait">
                 <rect x="70" y="75" width="90" height="90"/>
@@ -63,7 +53,7 @@
               <text x="290" y="101">12 arêtes : côtés des faces</text>
               <text x="290" y="134">8 sommets : coins du cube</text>
             </g>
-            <g>
+            <g filter="url(#craie-grain)">
               <rect class="face-marquee" x="102" y="257" width="62" height="62"/>
               <g class="trait">
                 <polygon points="102,195 164,195 164,257 288,257 288,319 164,319 164,381 102,381 102,319 40,319 40,257 102,257"/>
@@ -82,6 +72,24 @@
               <text x="184" y="347">Surface : S = 6 × a²</text>
               <text x="184" y="380">Volume : V = a × a × a = a³</text>
             </g>
+            <g class="rotations" filter="url(#craie-grain)">
+              <polygon class="face-marquee" points="66,482 84,482 108,464 108,410 90,410 66,428"/>
+              <path class="grille" d="M48 482 V428 l24 -18 M30 446 H84 l24 -18 M38 422 h54 v54 M66 482 V428 l24 -18 M30 464 H84 l24 -18 M46 416 h54 v54"/>
+              <path class="contour" d="M30 428 h54 v54 h-54 z l24 -18 h54 v54 l-24 18 M84 428 l24 -18"/>
+              <path class="sens" d="M75 488 V428 l28 -21" marker-end="url(#fleche-jaune)"/>
+              <polygon class="face-marquee" points="165,446 165,428 189,410 243,410 243,428 219,446"/>
+              <path class="grille" d="M183 482 V428 l24 -18 M165 446 H219 l24 -18 M173 422 h54 v54 M201 482 V428 l24 -18 M165 464 H219 l24 -18 M181 416 h54 v54"/>
+              <path class="contour" d="M165 428 h54 v54 h-54 z l24 -18 h54 v54 l-24 18 M219 428 l24 -18"/>
+              <path class="sens" d="M247 416 L219 437 H153" marker-end="url(#fleche-jaune)"/>
+              <polygon class="face-marquee" points="336,482 354,482 378,464 378,410 360,410 336,428"/>
+              <path class="grille" d="M318 482 V428 l24 -18 M300 446 H354 l24 -18 M308 422 h54 v54 M336 482 V428 l24 -18 M300 464 H354 l24 -18 M316 416 h54 v54"/>
+              <path class="contour" d="M300 428 h54 v54 h-54 z l24 -18 h54 v54 l-24 18 M354 428 l24 -18"/>
+              <path class="sens" d="M345 488 V428 l28 -21" marker-start="url(#fleche-jaune)"/>
+              <polygon class="face-marquee" points="435,446 435,428 459,410 513,410 513,428 489,446"/>
+              <path class="grille" d="M453 482 V428 l24 -18 M435 446 H489 l24 -18 M443 422 h54 v54 M471 482 V428 l24 -18 M435 464 H489 l24 -18 M451 416 h54 v54"/>
+              <path class="contour" d="M435 428 h54 v54 h-54 z l24 -18 h54 v54 l-24 18 M489 428 l24 -18"/>
+              <path class="sens" d="M517 416 L489 437 H423" marker-start="url(#fleche-jaune)"/>
+            </g>
           </svg>
           <svg class="brosse" viewBox="0 0 160 52" aria-hidden="true">
             <ellipse cx="80" cy="47" rx="74" ry="5" fill="rgba(255,255,255,0.16)"/>
@@ -91,7 +99,6 @@
             <rect x="8" y="12" width="144" height="5" rx="2.5" fill="#d79a5c" opacity="0.7"/>
             <path d="M20 24 Q 80 20 140 25" stroke="#8e5527" stroke-width="1.5" fill="none" opacity="0.6"/>
           </svg>
-          <canvas id="sticker-ardoise" class="sticker sticker-ardoise" width="26" height="11"></canvas>
         </div>
       </div>
     </section>

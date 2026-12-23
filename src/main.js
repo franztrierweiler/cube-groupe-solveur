@@ -617,17 +617,14 @@ $('btn-menu-resoudre').addEventListener('click', () => {
   app.mode = 'resoudre';
   openPhotoScreen(0);
 });
-for (const id of ['btn-menu-apprendre', 'nav-apprendre']) {
-  $(id).addEventListener('click', () => {
-    app.mode = 'apprendre';
-    openPhotoScreen(0);
-  });
-}
+$('btn-menu-apprendre').addEventListener('click', () => {
+  app.mode = 'apprendre';
+  openPhotoScreen(0);
+});
 document.querySelectorAll('.btn-menu').forEach((b) => b.addEventListener('click', openMenu));
 
 // ---------- Démarrage ----------
 
-drawStickers();
 // ?simulation (ou ?simulation=coin-vrille, meme-sommet, aretes-echangees) lance directement une simulation.
 // ?apprendre lance une simulation en mode apprentissage de la face blanche.
 
@@ -641,4 +638,12 @@ if (params.has('apprendre')) {
   simulate(params.get('simulation') || null);
 } else {
   openMenu();
+}
+
+// Décor du tableau, en dernier : une erreur ici (fichiers de versions différentes
+// dans le cache du navigateur, par exemple) ne doit pas empêcher l'affichage.
+try {
+  drawStickers();
+} catch (err) {
+  console.warn('Décor du tableau non dessiné :', err);
 }
